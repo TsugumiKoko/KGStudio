@@ -1,3 +1,17 @@
+# [0.26.1-build.20261204] (2026-12-04)
+
+* Merge pull request #87 from valkgardr/feat/2026-12-03-rebranding (3b36d44)
+* ci: use dedicated token for releases (40968fb)
+* Merge pull request #86 from valkgardr/feat/2026-12-03-rebranding (baec0f0)
+* docs: center README titles and record rebranding (18f1461)
+* Merge pull request #85 from valkgardr/feat/2026-12-03-rebranding (42c69b7)
+* test: move browser harness pages out of repository root (ece69f8)
+* Merge pull request #84 from valkgardr/feat/2026-12-03-rebranding (66ecd3a)
+* docs: highlight AI Instruments in README introductions (2a0b133)
+* style: use static star labels for AI menu actions (f5911e0)
+* chore: rebrand app as KGStudio by Valkgardr (530a547)
+* docs: rebrand KGStudio by Valkgardr (a99b294)
+
 # [0.26.0-build.20261118] (2026-11-18)
 
 * Merge pull request #83 from KGAudioLab/feat/2026-11-16-instvela-support (c73115c)
