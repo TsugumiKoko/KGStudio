@@ -126,7 +126,7 @@ describe('processUserMessage slash commands', () => {
     const result = await processUserMessage('/welcome');
 
     expect(result.metadata).toMatchObject({ command: 'welcome' });
-    expect(result.pseudoAssistantResponse).toBe('欢迎使用 K.G.Studio 音乐创作助手。');
+    expect(result.pseudoAssistantResponse).toBe('欢迎使用 KGStudio 音乐创作助手。');
   });
 
   it('uses the new-user welcome for non-local providers without required config', async () => {

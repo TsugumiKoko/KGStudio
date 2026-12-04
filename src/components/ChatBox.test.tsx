@@ -286,19 +286,19 @@ describe('ChatBox', () => {
   it('renders the English assistant title under en_us', () => {
     renderWithLocale('en_us');
 
-    expect(screen.getByRole('heading', { level: 3, name: 'K.G.Studio Musician Assistant' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 3, name: 'KGStudio Musician Assistant' })).toBeTruthy();
   });
 
   it('renders the Chinese assistant title under zh_cn', () => {
     renderWithLocale('zh_cn');
 
-    expect(screen.getByRole('heading', { level: 3, name: 'K.G.Studio 音乐创作助手' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 3, name: 'KGStudio 音乐创作助手' })).toBeTruthy();
   });
 
   it('renders the French assistant title under fr_fr', () => {
     renderWithLocale('fr_fr');
 
-    expect(screen.getByRole('heading', { level: 3, name: 'Assistant musical K.G.Studio' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 3, name: 'Assistant musical KGStudio' })).toBeTruthy();
   });
 
   it('shows compacting status and completion for /compact', async () => {

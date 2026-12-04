@@ -38,7 +38,7 @@ if (!window.isSecureContext) {
         <div style={{ fontSize: '48px' }}>🔒</div>
         <h1 style={{ fontSize: '22px', fontWeight: 600, margin: 0 }}>Secure Context Required</h1>
         <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.55)', maxWidth: '480px', lineHeight: 1.6 }}>
-          K.G.Studio uses the browser&apos;s Origin Private File System (OPFS) to store projects,
+          KGStudio uses the browser&apos;s Origin Private File System (OPFS) to store projects,
           which requires a <strong style={{ color: 'rgba(255,255,255,0.8)' }}>secure context</strong>.
         </p>
         <div

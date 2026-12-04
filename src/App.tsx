@@ -229,7 +229,7 @@ export const ProjectTitleSync: React.FC = () => {
   const projectName = useProjectStore(state => state.projectName);
 
   useEffectReact(() => {
-    document.title = `K.G.Studio - ${projectName}`;
+    document.title = `KGStudio by Valkgardr — ${projectName}`;
   }, [projectName]);
 
   return null;

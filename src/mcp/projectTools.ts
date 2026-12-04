@@ -42,7 +42,7 @@ async function projectInfo(): Promise<Record<string, unknown>> {
 async function activateProject(project: KGProject, savedName: string, check: () => void): Promise<void> {
   const core = KGCore.instance();
   const store = useProjectStore.getState();
-  if (store.isRecording) throw new Error('Stop recording in K.G.Studio before creating or opening a project.');
+  if (store.isRecording) throw new Error('Stop recording in KGStudio before creating or opening a project.');
   const previous = core.getCurrentProject();
   const previousName = store.savedProjectName;
   await core.stop();
@@ -95,7 +95,7 @@ export const MCP_PROJECT_TOOLS: McpToolEntry[] = [
     async (_args, check) => {
       const core = KGCore.instance();
       const project = core.getCurrentProject();
-      if (isReservedProjectName(project.getName())) throw new Error(`"${RESERVED_PROJECT_NAME}" is reserved. Ask the user to rename the current project in K.G.Studio before calling save_project; this tool only saves under the current name.`);
+      if (isReservedProjectName(project.getName())) throw new Error(`"${RESERVED_PROJECT_NAME}" is reserved. Ask the user to rename the current project in KGStudio before calling save_project; this tool only saves under the current name.`);
       const name = requireName(project.getName());
       const savedName = useProjectStore.getState().savedProjectName;
       const storage = KGProjectStorage.getInstance();

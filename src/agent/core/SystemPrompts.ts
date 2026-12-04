@@ -26,7 +26,7 @@ interface SystemPromptContext {
  */
 export class SystemPrompts {
   private static cachedTemplates: Map<string, string> = new Map();
-  private static readonly FALLBACK_PROMPT = `You are K.G.Studio Musician Assistant Agent, a highly skilled music musician with extensive knowledge in music theory, composition, and production.`;
+  private static readonly FALLBACK_PROMPT = `You are KGStudio Musician Assistant Agent, a highly skilled music musician with extensive knowledge in music theory, composition, and production.`;
   
   /**
    * Load the system prompt template from the public folder
