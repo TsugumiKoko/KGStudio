@@ -13,7 +13,7 @@ export function localMcpPlugin(): Plugin {
     const announce = () => {
       const address = server.httpServer!.address();
       if (!address || typeof address === 'string') return;
-      console.log(`\nK.G.Studio MCP (2025-11-25)\nOpen in your browser: http://127.0.0.1:${address.port}${server.config.base}\nMCP URL: http://127.0.0.1:${address.port}/mcp\nKeep the local server running AND the app open in your browser. Only one tab can control MCP.\n`);
+      console.log(`\nKGStudio MCP (2025-11-25)\nOpen in your browser: http://127.0.0.1:${address.port}${server.config.base}\nMCP URL: http://127.0.0.1:${address.port}/mcp\nKeep the local server running AND the app open in your browser. Only one tab can control MCP.\n`);
     };
     if (server.httpServer.listening) announce();
     else server.httpServer.once('listening', announce);

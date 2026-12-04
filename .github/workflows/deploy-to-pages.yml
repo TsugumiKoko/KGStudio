@@ -73,7 +73,7 @@ jobs:
           echo "No changes to commit"
           exit 0
         fi
-        git commit -m "Deploy K.G.Studio to GitHub Pages
+        git commit -m "Deploy KGStudio to GitHub Pages
         
         - Source commit: ${{ github.sha }}
         - Build date: $(date -u '+%Y-%m-%d %H:%M:%S UTC')
@@ -84,7 +84,7 @@ jobs:
     - name: Summary
       run: |
         echo "🚀 Deployment Summary:"
-        echo "- Source: KGAudioLab/K.G.Studio@${{ github.sha }}"
+        echo "- Source: ${{ github.repository }}@${{ github.sha }}"
         echo "- Target: KGAudioLab/KGAudioLab.github.io/kgstudio/"
         echo "- URL: https://kgaudiolab.github.io/kgstudio/"
         echo "- Build completed at: $(date -u '+%Y-%m-%d %H:%M:%S UTC')"

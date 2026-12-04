@@ -30,7 +30,7 @@ const StatusBar: React.FC = () => {
         {statusText}
       </div>
       <div className="status-right">
-        <span>K.G.Studio (v{__APP_VERSION__})</span>
+        <span>KGStudio (v{__APP_VERSION__})</span>
       </div>
     </div>
   );

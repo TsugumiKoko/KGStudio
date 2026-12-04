@@ -1,10 +1,10 @@
-# K.G.Studio User Guide
+# KGStudio User Guide
 
-A lightweight, browser‑based DAW with an AI Agent "K.G.Studio Musician Assistant". This guide walks you through setup, the interface, and everyday workflows.
+A lightweight, browser‑based DAW with an AI Agent "KGStudio Musician Assistant". This guide walks you through setup, the interface, and everyday workflows.
 
 ## 1. Introduction
-- K.G.Studio runs entirely in your browser. It provides track and region editing, a piano‑roll editor, realistic instrument playback (Tone.js samplers with FluidR3 soundfonts), robust undo/redo, and project persistence.
-- K.G.Studio Musician Assistant can respond to natural language prompts and execute edit tools on your behalf.
+- KGStudio runs entirely in your browser. It provides track and region editing, a piano‑roll editor, realistic instrument playback (Tone.js samplers with FluidR3 soundfonts), robust undo/redo, and project persistence.
+- KGStudio Musician Assistant can respond to natural language prompts and execute edit tools on your behalf.
 
 ## 2. System Requirements
 - Tested on Chrome, Firefox, and Safari. It should work on other modern browsers, but those are not officially tested yet.
@@ -12,12 +12,12 @@ A lightweight, browser‑based DAW with an AI Agent "K.G.Studio Musician Assista
 - Network access is only needed for downloading instrument sound samples and contacting your selected LLM provider.
 
 ## 3. Quick Start
-- **Use the hosted app: [K.G.Studio (kgaudiolab.github.io/kgstudio)](https://kgaudiolab.github.io/kgstudio)**
+- **Use the hosted app: [KGStudio (kgaudiolab.github.io/kgstudio)](https://kgaudiolab.github.io/kgstudio)**
 - Or clone and run locally:
   ```bash
   # Make sure you have Node.js 24.22.0 LTS (npm 11.19.1) installed
   # Clone the repository
-  git clone https://github.com/KGAudioLab/KGStudio {your-local-path}
+  git clone https://github.com/valkgardr/KGStudio {your-local-path}
   cd {your-local-path}
 
   # Install dependencies
@@ -27,17 +27,17 @@ A lightweight, browser‑based DAW with an AI Agent "K.G.Studio Musician Assista
   npm run dev
   ```
 - First run:
-  - A welcome message will be shown on the K.G.Studio Musician Assistant chatbox, please follow the instructions to configure the LLM provider.
+  - A welcome message will be shown on the KGStudio Musician Assistant chatbox, please follow the instructions to configure the LLM provider.
 - Your data is stored in your browser’s IndexedDB (on your device).
 
 ## 4. Data, Privacy, and Connectivity
 - IndexedDB is your browser’s local database for this site; it never leaves your machine and is cleared if you clear the site’s data.
 - Per‑origin storage: IndexedDB is not shared across different hosts/origins, across different browsers, or separate browser profiles. To move or share your work, use Export (KGStudio JSON) and Import on the destination.
-- K.G.Studio is fully client‑side. It connects to the network only to:
+- KGStudio is fully client‑side. It connects to the network only to:
   - Download instrument soundfonts from the configured CDN
   - Communicate with your chosen LLM provider (OpenAI or OpenAI‑compatible)
 - API keys are not persisted when running from a non‑local host (to reduce XSS risk). You'll be prompted to re‑enter them on each start in that scenario. To opt‑in to persistence on non‑local hosts, enable "Persist API Keys on Non-Localhost" in Settings > General (not recommended for shared/production environments).
-- Important: While K.G.Studio does not collect your data, different LLM providers may have different data‑retention policies. Review the policy of the provider you select before use.
+- Important: While KGStudio does not collect your data, different LLM providers may have different data‑retention policies. Review the policy of the provider you select before use.
 
 ## 5. User Interface Tour
 ### Toolbar
@@ -131,7 +131,7 @@ A lightweight, browser‑based DAW with an AI Agent "K.G.Studio Musician Assista
 - Templates: custom instructions for the AI.
 - Settings persist in IndexedDB (local); API keys are not persisted on non‑local hosts unless you opt‑in via the "Persist API Keys on Non-Localhost" setting (not recommended for shared/production environments).
 
-## 14. AI Agent "K.G.Studio Musician Assistant"
+## 14. AI Agent "KGStudio Musician Assistant"
 - Open the chat (toolbar). Describe goals in natural language (e.g., “Can you help me write a 4‑bar chord progression for the melody?”).
 - The agent executes tools to edit your project. Actions are typically scoped to the selected region.
 - Slash‑commands:

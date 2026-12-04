@@ -65,13 +65,13 @@ import { instVelaRenderer } from './util/instvela/renderer';
 describe('ProjectTitleSync', () => {
   beforeEach(() => {
     mockState = { isPreparingPlayback: false, projectName: 'Test Project' };
-    document.title = 'K.G.Studio';
+    document.title = 'KGStudio';
   });
 
   it('sets the title from the initial project name', () => {
     render(<ProjectTitleSync />);
 
-    expect(document.title).toBe('K.G.Studio - Test Project');
+    expect(document.title).toBe('KGStudio by Valkgardr — Test Project');
   });
 
   it('updates the title when the project name changes', () => {
@@ -80,7 +80,7 @@ describe('ProjectTitleSync', () => {
     mockState = { ...mockState, projectName: 'Renamed Project' };
     rerender(<ProjectTitleSync />);
 
-    expect(document.title).toBe('K.G.Studio - Renamed Project');
+    expect(document.title).toBe('KGStudio by Valkgardr — Renamed Project');
   });
 });
 

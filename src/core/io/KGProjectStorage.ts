@@ -53,7 +53,7 @@ export class KGProjectStorage {
 
     if (!navigator.storage?.getDirectory) {
       throw new Error(
-        'OPFS is unavailable. K.G.Studio requires a secure context (HTTPS or localhost). ' +
+        'OPFS is unavailable. KGStudio requires a secure context (HTTPS or localhost). ' +
         'Access via https:// or use localhost/127.0.0.1 instead of an IP address.',
       );
     }

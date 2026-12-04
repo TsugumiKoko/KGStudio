@@ -1,6 +1,6 @@
 ## Hotkeys
 
-This guide lists the keyboard shortcuts and click-modifier actions that are currently implemented in K.G.Studio.
+This guide lists the keyboard shortcuts and click-modifier actions that are currently implemented in KGStudio.
 
 ### Platform-specific create actions
 

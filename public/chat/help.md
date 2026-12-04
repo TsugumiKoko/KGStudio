@@ -1,6 +1,6 @@
 ## Help
 
-Welcome to **K.G.Studio Musician Assistant**—your AI-powered agent for music composition and arrangement. Harnessing advanced language models, I am here to help you create, arrange, and refine your musical ideas with ease and intelligence.
+Welcome to **KGStudio Musician Assistant**—your AI-powered agent for music composition and arrangement. Harnessing advanced language models, I am here to help you create, arrange, and refine your musical ideas with ease and intelligence.
 
 To get started, you can either use the **built-in browser LLM** (no API key required) or configure an external LLM provider. Follow the instructions below for your preferred option.
 
@@ -8,7 +8,7 @@ To get started, you can either use the **built-in browser LLM** (no API key requ
 
 ### Using Local LLM (Browser) — No API Key Required
 
-K.G.Studio can run **Gemma 4 E4B** entirely inside your browser using WebGPU acceleration. No API calls are made, no cost is incurred, and your data never leaves your machine.
+KGStudio can run **Gemma 4 E4B** entirely inside your browser using WebGPU acceleration. No API calls are made, no cost is incurred, and your data never leaves your machine.
 
 1. In **Settings ⚙️ → Music Assistant → LLM Provider**, select **Local LLM (Browser)** (this is the default).
 2. The model (~2.8 GB) downloads automatically the first time you open the chat and is cached locally for instant subsequent launches.
@@ -121,13 +121,13 @@ Chat commands: `/clear`, `/welcome`, `/help`, `/hotkeys`
 
 ### Note
 
-For security, when running from a non-local host we do not persist your API key in IndexedDB by default (to reduce XSS risk). You'll be prompted to enter it each time you start K.G.Studio. To opt-in to persistence on non-local hosts, enable "Persist API Keys on Non-Localhost" in Settings (not recommended for shared/production environments).
+For security, when running from a non-local host we do not persist your API key in IndexedDB by default (to reduce XSS risk). You'll be prompted to enter it each time you start KGStudio. To opt-in to persistence on non-local hosts, enable "Persist API Keys on Non-Localhost" in Settings (not recommended for shared/production environments).
 
 ### Disclaimer
 
-K.G.Studio does not provide or host any of the models listed above, nor is it affiliated with any model provider. All data is stored locally on your device; K.G.Studio does not collect or transmit your data. You are solely responsible for any data you provide to third-party model providers.
+KGStudio does not provide or host any of the models listed above, nor is it affiliated with any model provider. All data is stored locally on your device; KGStudio does not collect or transmit your data. You are solely responsible for any data you provide to third-party model providers.
 
-We hope you enjoy using K.G.Studio Musician Assistant!
+We hope you enjoy using KGStudio Musician Assistant!
 
 In waveform or spectrogram view, **… → Stem Extraction…** opens **AI Music Tools → Stem Extraction**.
 

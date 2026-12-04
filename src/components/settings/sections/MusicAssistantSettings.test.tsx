@@ -255,7 +255,7 @@ describe('MusicAssistantSettings', () => {
     const providerGroup = screen.getByRole('heading', { name: 'Assistant Settings' }).parentElement!;
     expect(within(providerGroup).getByLabelText('Agent Mode')).toBeTruthy();
     expect(providerGroup.lastElementChild).toContainElement(screen.getByLabelText('Agent Mode'));
-    expect(screen.queryByRole('heading', { name: 'K.G.Studio Music Assistant' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'KGStudio Music Assistant' })).toBeNull();
     const select = screen.getByLabelText('Agent Mode');
     expect((select as HTMLSelectElement).value).toBe('efficient');
   });

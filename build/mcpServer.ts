@@ -12,9 +12,9 @@ const MAX_PENDING = 32;
 const MAX_SESSIONS = 16;
 const CALL_TIMEOUT = 120_000;
 const SESSION_IDLE = 30 * 60_000;
-const unavailable = 'K.G.Studio MCP is not ready because no browser tab has registered its tools. Keep the local MCP server running and open the local app URL printed by the server in your browser. If the app is already open in your browser, reload that tab to reconnect, then refresh tools/list. Keep the connected tab open.';
+const unavailable = 'KGStudio MCP is not ready because no browser tab has registered its tools. Keep the local MCP server running and open the local app URL printed by the server in your browser. If the app is already open in your browser, reload that tab to reconnect, then refresh tools/list. Keep the connected tab open.';
 const serverInstructions = [
-  'K.G.Studio is a browser-based digital audio workstation (DAW) for composing, arranging, and editing music. This local MCP service lets external assistants inspect and edit the active music project in the connected K.G.Studio browser tab.',
+  'KGStudio is a browser-based digital audio workstation (DAW) for composing, arranging, and editing music. This local MCP service lets external assistants inspect and edit the active music project in the connected KGStudio browser tab.',
   'Available tools can list instruments and MIDI tracks; create, rename, update, or delete MIDI tracks; read, add, or remove MIDI notes; adjust track volume, pan, mute, and solo; and read, write, or remove global tempo changes, key signatures, chord annotations, and markers. Advanced mode also provides MIDI controller, pitch-bend, volume, and pan automation editing. Chord annotations and markers are references only: create MIDI notes on instrument tracks for audible music. Only capabilities exposed in the current tool catalog are available through MCP; other DAW features are not automatically accessible.',
   `Treat the service as ready for use and proceed with the available tools; ask the user to troubleshoot setup only if a tool or connection error indicates a problem. Calls use the connected browser tab's active project, selection, and undo history. Inspect the project and selection before editing, and use explicit track identifiers when available. Edits use the app's command system and support its undo behavior. Write tools may wait for confirmation in the browser unless the app's tool fast-forward setting is enabled.`,
   `Tools follow the app's effective agent mode (Regular, Advanced, or Efficient); the Local LLM (Browser) provider forces Efficient mode. Refresh tools/list when the mode changes. Mode-specific tool names distinguish incompatible contracts. Advanced positions and durations use integer ticks, with 960 ticks per quarter note. Regular/Efficient timing uses quarter notes. Follow each tool's description and input schema for exact targeting rules, units, required parameters, and constraints. Discover valid instrument names with the instrument-listing tool before assigning instruments.`,
@@ -147,7 +147,7 @@ export function createLocalMcpServer(http: HttpServer) {
     if (path !== MCP_PATH && path !== DISCOVERY_PATH) { next(); return; }
     res.setHeader('Cache-Control', 'no-store');
     const reject = (code: number, message: string) => { res.writeHead(code, { 'Content-Type': 'application/json' }).end(JSON.stringify({ error: message })); };
-    if (!localRequest(req, getPort())) { reject(403, 'Only the local K.G.Studio origin is allowed.'); return; }
+    if (!localRequest(req, getPort())) { reject(403, 'Only the local KGStudio origin is allowed.'); return; }
     if (path === DISCOVERY_PATH) {
       // Browsers supply Fetch Metadata; do not make pairing secrets readable cross-origin.
       if (req.method !== 'GET' || req.headers['sec-fetch-site'] !== 'same-origin') { reject(403, 'Same-origin browser discovery required.'); return; }

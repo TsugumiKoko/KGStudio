@@ -1,4 +1,4 @@
-# K.G.Studio — Release Notes
+# KGStudio — Release Notes
 
 This file contains the complete release history of K.G.Studio. For a summary of recent highlights, see the [main README](../README.md).
 

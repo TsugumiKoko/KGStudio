@@ -1,6 +1,6 @@
 # System Prompt Attribution & License
 
-This system prompt was created for **K.G.Studio**.
+This system prompt was created for **KGStudio**.
 
 ## License
 The system prompt is licensed under the **Apache License, Version 2.0**.  

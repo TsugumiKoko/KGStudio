@@ -1,6 +1,6 @@
 ## Aide
 
-Bienvenue dans **l’assistant musical K.G.Studio**, votre agent IA dédié à la composition, à l’arrangement et au travail de production directement dans le navigateur.
+Bienvenue dans **l’assistant musical KGStudio**, votre agent IA dédié à la composition, à l’arrangement et au travail de production directement dans le navigateur.
 
 Pour commencer, vous pouvez soit utiliser le **LLM local intégré au navigateur** sans clé API, soit configurer un fournisseur LLM externe.
 
@@ -8,7 +8,7 @@ Pour commencer, vous pouvez soit utiliser le **LLM local intégré au navigateur
 
 ### Utiliser le LLM local (navigateur) sans clé API
 
-K.G.Studio peut exécuter **Gemma 4 E4B** entièrement dans votre navigateur avec accélération WebGPU. Aucune requête API externe n’est envoyée, aucun coût supplémentaire n’est engagé, et vos données restent sur votre machine.
+KGStudio peut exécuter **Gemma 4 E4B** entièrement dans votre navigateur avec accélération WebGPU. Aucune requête API externe n’est envoyée, aucun coût supplémentaire n’est engagé, et vos données restent sur votre machine.
 
 1. Dans **Réglages ⚙️ → Assistant musical → Fournisseur LLM**, sélectionnez **LLM local (navigateur)**.
 2. Le modèle (~2,8 Go) se télécharge automatiquement lors de la première ouverture du chat, puis reste en cache local pour les lancements suivants.
@@ -111,10 +111,10 @@ Commandes du chat : `/clear`, `/welcome`, `/help`, `/hotkeys`
 
 ### Remarque
 
-Par sécurité, lorsque K.G.Studio tourne hors d’un hôte local, les clés API ne sont pas conservées dans IndexedDB par défaut. Vous pouvez activer leur persistance dans les réglages, mais ce n’est pas recommandé sur un environnement partagé.
+Par sécurité, lorsque KGStudio tourne hors d’un hôte local, les clés API ne sont pas conservées dans IndexedDB par défaut. Vous pouvez activer leur persistance dans les réglages, mais ce n’est pas recommandé sur un environnement partagé.
 
 ### Avertissement
 
-K.G.Studio n’héberge aucun des modèles mentionnés et n’est affilié à aucun fournisseur de modèles. Toutes les données restent sur votre appareil ; vous êtes responsable des informations envoyées à des services tiers.
+KGStudio n’héberge aucun des modèles mentionnés et n’est affilié à aucun fournisseur de modèles. Toutes les données restent sur votre appareil ; vous êtes responsable des informations envoyées à des services tiers.
 
 En vue forme d’onde ou spectrogramme, **… → Extraction de stems…** ouvre cet onglet.

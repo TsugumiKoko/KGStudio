@@ -1,8 +1,8 @@
 ## Welcome
-Welcome to **K.G.Studio Musician Assistant** — your in‑browser AI partner for composing and arranging.
+Welcome to **KGStudio Musician Assistant** — your in‑browser AI partner for composing and arranging.
 
 ### Quick Start
-**Set up K.G.Studio Musician Assistant**
+**Set up KGStudio Musician Assistant**
 - [Click here to get a free OpenRouter API Key](https://openrouter.ai/keys) (you may need an OpenRouter account).
 - In **Settings ⚙️ → Music Assistant → LLM Provider**, select **OpenAI Compatible**.
 - In **LLM Provider (OpenAI Compatible) → Key**, paste your key. Note: on non‑localhost, your key isn’t persisted; you’ll re‑enter it after refresh. Keep it safe.
@@ -21,4 +21,4 @@ Welcome to **K.G.Studio Musician Assistant** — your in‑browser AI partner fo
 - Use Snapping in the piano roll toolbar (top‑right) to quantize to grid.
 
 ### Disclaimer
-K.G.Studio is not affiliated with any LLM provider. All data is stored locally on your device; you are responsible for any data you send to third‑party services.
+KGStudio is not affiliated with any LLM provider. All data is stored locally on your device; you are responsible for any data you send to third‑party services.

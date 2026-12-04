@@ -1,23 +1,30 @@
 [English](./README.md) | [Français](./README-fr.md) | [简体中文](./README-zh_cn.md) | 繁體中文
 
 <div align="center">
-  <img src="./public/logo.png" alt="K.G.Studio Logo" width="160" />
+  <img src="./public/logo.png" alt="KGStudio Logo" width="160" />
 </div>
 
-# K.G.Studio — 一款基於瀏覽器的 DAW，並內建 AI 助手
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/kgstudio-by-valkgardr-dark.svg">
+    <img src="./docs/assets/kgstudio-by-valkgardr-light.svg" alt="KGStudio by Valkgardr" width="440" height="56">
+  </picture>
+</h1>
+
+## 一款基於瀏覽器的 DAW，內建 AI 助手與 AI 樂器
 
 <div align="center">
-  <h3><a href="https://kgaudiolab.github.io/kgstudio"><b>◀ 立即在瀏覽器中線上使用 K.G.Studio ▶</b></a></h3>
+  <h3><a href="https://kgaudiolab.github.io/kgstudio"><b>◀ 立即在瀏覽器中線上使用 KGStudio ▶</b></a></h3>
 </div>
 
-## 什麼是 K.G.Studio？
+## 什麼是 KGStudio？
 
-K.G.Studio 是一款輕量、現代化的 DAW，完全執行於瀏覽器中，並以 **K.G.Studio 音樂創作助手** 為核心。它提供基於 Tone.js sampler 的真實樂器回放、Piano Roll 編輯器、支援完整復原/重做的音軌與區域管理、基於 OPFS（Origin Private File System）的專案持久化、可設定的設定面板，以及可執行工具的內建 AI 助手。
+**KGStudio by Valkgardr** 是一款輕量、現代化的 DAW，完全執行於瀏覽器中，以 **KGStudio 音樂創作助手** 和 **由 InstVELA 驅動的 AI 樂器** 為核心。您可以透過自然語言創作和編輯音樂，並將 MIDI 聲部轉化為富有表現力的弦樂演奏，在本機裝置上完成渲染。它亦提供逼真的取樣樂器回放、Piano Roll 編輯器、支援完整復原/重做的音軌與區域管理、本機專案儲存以及可自訂的設定。
 
-**K.G.Studio 音樂創作助手** 幫助您透過自然語言創作旋律、構建和弦進行，以及編輯音軌和 MIDI 音符。您可以接入外部 LLM API，或使用內建的 **Gemma 4 E4B** 作為後備方案，藉助 WebGPU 加速完全在瀏覽器中執行，無需 API Key。
+**KGStudio 音樂創作助手** 幫助您透過自然語言創作旋律、構建和弦進行，以及編輯音軌和 MIDI 音符。您可以接入外部 LLM API，或使用內建的 **Gemma 4 E4B** 作為後備方案，藉助 WebGPU 加速完全在瀏覽器中執行，無需 API Key。
 
 <div align="center">
-  <img src="./docs/KGStudio-Demo-20261010.gif" alt="K.G.Studio 示範動畫" width="640" />
+  <img src="./docs/KGStudio-Demo-20261010.gif" alt="KGStudio 示範動畫" width="640" />
 </div>
 
 ### AI 音樂工具
@@ -37,13 +44,13 @@ K.G.Studio 是一款輕量、現代化的 DAW，完全執行於瀏覽器中，�
   - **預覽版本，歡迎回饋** — M01Preview 支援單聲部弦樂。我們正在微調模型，以提升音質和音樂表現力，歡迎回報音訊瑕疵或不夠自然的演奏片段。
 
 <div align="center">
-  <img src="./docs/KGStudio-InstVELA-Demo-20261117.gif" alt="K.G.Studio AI 樂器與 InstVELA 示範動畫" width="640" />
+  <img src="./docs/KGStudio-InstVELA-Demo-20261117.gif" alt="KGStudio AI 樂器與 InstVELA 示範動畫" width="640" />
 </div>
 
 - **2026.10.18**: 新增面向外部 AI Agent 的本地 MCP 支援：
   - **外部 Agent 工具** — 連接 Codex、Claude Code、OpenCode 或 Pi 來編輯音樂；切換目前的 Agent 模式時，可用工具會自動更新。
   - **專案管理** — 直接透過已連線的 Agent 查看目前專案資訊，以及建立、列出、儲存或開啟專案。
-  - **本地執行與控制** — 使用 `npm run dev:mcp` 或 `npm run preview:mcp`，並保持 K.G.Studio 在瀏覽器中開啟。請求預設停用，請在**設定 → MCP** 中啟用。
+  - **本地執行與控制** — 使用 `npm run dev:mcp` 或 `npm run preview:mcp`，並保持 KGStudio 在瀏覽器中開啟。請求預設停用，請在**設定 → MCP** 中啟用。
 
 - **2026.10.11**: 新增音軌效果器（FX），用於音色塑造與混音：
   - **靈活的效果鏈** — 為 MIDI 和音訊軌加入均衡器（EQ）、混響、壓縮器和限制器，支援參數調整、效果旁路、拖曳排序及完整復原/重做。
@@ -51,7 +58,7 @@ K.G.Studio 是一款輕量、現代化的 DAW，完全執行於瀏覽器中，�
   - **可重用的 FX 設定** — 儲存和載入效果鏈預設，在音軌間複製單個效果器，並在複製音軌時選擇包含 FX。效果器設定隨專案一同儲存。
 
 <div align="center">
-  <img src="./docs/KGStudio-FX-Demo-20261011.gif" alt="K.G.Studio 音軌效果器示範動畫" width="420" />
+  <img src="./docs/KGStudio-FX-Demo-20261011.gif" alt="KGStudio 音軌效果器示範動畫" width="420" />
 </div>
 
 - **2026.10.10**: 新增富有表現力的 MIDI 人性化功能，並擴展 AI Agent 編輯能力：
@@ -67,7 +74,7 @@ K.G.Studio 是一款輕量、現代化的 DAW，完全執行於瀏覽器中，�
 
 ## 專案狀態
 
-**K.G.Studio 已實現正式發佈所規劃的大部分核心功能。** 我們將繼續提升穩定性、效能與整體使用體驗，完善音樂製作流程，並深化 AI 助手與 DAW 編輯功能之間的協作。
+**KGStudio 已實現正式發佈所規劃的大部分核心功能。** 我們將繼續提升穩定性、效能與整體使用體驗，完善音樂製作流程，並深化 AI 助手與 DAW 編輯功能之間的協作。
 
 受瀏覽器平台能力與執行環境的限制，瀏覽器 DAW 在部分功能和製作流程上，與傳統桌面 DAW 仍存在差距。我們將持續優化現有實作、改進工作流程，並探索新的技術方案，逐步縮小這些差距。
 
@@ -94,17 +101,17 @@ K.G.Studio 是一款輕量、現代化的 DAW，完全執行於瀏覽器中，�
 
 ## 開始使用
 
-最快的開始方式是直接在瀏覽器中使用 K.G.Studio 線上版，無需安裝。
+最快的開始方式是直接在瀏覽器中使用 KGStudio 線上版，無需安裝。
 
-**[▶ 立即開啟 K.G.Studio，在瀏覽器中開始音樂創作](https://kgaudiolab.github.io/kgstudio)**
+**[▶ 立即開啟 KGStudio，在瀏覽器中開始音樂創作](https://kgaudiolab.github.io/kgstudio)**
 
-K.G.Studio 以靜態網頁及資源檔案的形式提供，核心 DAW 功能與本地 AI 處理均在瀏覽器中完成，無需呼叫伺服器端處理 API。除載入應用及下載音色庫、圖片、模型等資源外，這些功能不會呼叫外部處理服務；專案、MIDI、音訊及設定均儲存在您的裝置上。若您主動選擇使用外部 AI 提供方，提示詞及處理該請求所需的專案上下文會直接傳送至您設定的服務。
+KGStudio 以靜態網頁及資源檔案的形式提供，核心 DAW 功能與本地 AI 處理均在瀏覽器中完成，無需呼叫伺服器端處理 API。除載入應用及下載音色庫、圖片、模型等資源外，這些功能不會呼叫外部處理服務；專案、MIDI、音訊及設定均儲存在您的裝置上。若您主動選擇使用外部 AI 提供方，提示詞及處理該請求所需的專案上下文會直接傳送至您設定的服務。
 
 ### 或者在本地複製並執行：
 ```bash
 # 請確認已安裝 Node.js 24.22.0 LTS (npm 11.19.1)
 # 複製倉庫
-git clone https://github.com/KGAudioLab/KGStudio {your-local-path}
+git clone https://github.com/valkgardr/KGStudio {your-local-path}
 cd {your-local-path}
 
 # 安裝依賴
@@ -116,12 +123,12 @@ npm run dev
 
 ### 本地 MCP 伺服器（Codex、Claude Code、OpenCode 和 Pi）
 
-K.G.Studio 可以透過 **Streamable HTTP，使用 MCP `2025-11-25` 版本**向外部 MCP 客戶端提供音樂工具。
+KGStudio 可以透過 **Streamable HTTP，使用 MCP `2025-11-25` 版本**向外部 MCP 客戶端提供音樂工具。
 
 **必須同時滿足以下兩個條件：**
 
-1. **在您的本地電腦上**執行已啟用 MCP 的 K.G.Studio 伺服器。
-2. **在瀏覽器中**開啟本地 K.G.Studio 網頁，並保持該分頁開啟。工具使用該分頁中的目前專案、選取範圍和復原歷史。僅啟動伺服器並不足夠。
+1. **在您的本地電腦上**執行已啟用 MCP 的 KGStudio 伺服器。
+2. **在瀏覽器中**開啟本地 KGStudio 網頁，並保持該分頁開啟。工具使用該分頁中的目前專案、選取範圍和復原歷史。僅啟動伺服器並不足夠。
 
 安裝依賴後，選擇以下其中一種方式：
 
@@ -168,7 +175,7 @@ url = "http://127.0.0.1:5173/mcp"
 - MCP 遵循應用程式**實際生效的 Agent 模式**（常規、進階或高效）。與內部助手一樣，使用 Local LLM (Browser) 提供方時會強制啟用高效模式。
 - 切換模式會更新工具目錄並傳送 MCP 工具清單變更通知，無需重新啟動伺服器。如果客戶端未自動重新整理，請重新連線。
 - 如果工具在不同模式下的介面不相容，其名稱會包含模式前綴，例如 `regular_add_notes`、`advanced_add_notes` 和 `efficient_add_notes`。進階模式工具使用**每四分音符 960 tick** 的時間單位；常規／高效模式工具以四分音符為時間單位。通用工具保留原名。
-- `update_todo_list` 專供 K.G.Studio 內部助手使用，絕不會透過 MCP 提供。
+- `update_todo_list` 專供 KGStudio 內部助手使用，絕不會透過 MCP 提供。
 - 只有目前瀏覽器分頁已連接本地 MCP 服務時，才會顯示 MCP 設定頁面；靜態託管或服務無法使用時會隱藏該頁面。**MCP 請求預設停用。** 請在**設定 → MCP → 允許 MCP 請求**中選擇**啟用**，以允許外部工具操作。此選擇會儲存在目前瀏覽器中。停用時，請求會傳回錯誤，要求呼叫方告知使用者啟用 MCP，同時會彈出提示，指引使用者前往設定 → MCP；提示視窗開啟期間，重複請求不會產生更多彈窗。啟用後，請求無需逐次確認，與內部助手的批准設定互相獨立。停用 MCP 會令排隊中的呼叫失效。
 - 音樂編輯操作使用現有命令系統，支援與對應應用程式內工具相同的復原行為。
 - 同一時間只能有**一個瀏覽器分頁**控制 MCP。其他分頁會顯示狀態訊息；請先關閉目前控制 MCP 的分頁，再重新載入希望連線的分頁。關閉該分頁後，工具將無法使用。瀏覽器暫停分頁可能導致執行延遲。
@@ -186,21 +193,21 @@ url = "http://127.0.0.1:5173/mcp"
 
 專案儲存在控制 MCP 的瀏覽器的 OPFS 中。不同瀏覽器設定檔、主機名稱或連接埠（包括開發模式和預覽模式）可能擁有各自獨立的專案庫。建立／開啟專案會重設編輯器和復原歷史；捨棄的變更無法復原。切換專案前請先停止錄製。建立專案不會自動儲存，請呼叫 `save_project` 將其持久化。
 
-外部客戶端必須在同一台電腦上執行，或能夠存取其回環介面；雲端 Agent 無法直接存取此 localhost 端點。執行 MCP 工具不需要 K.G.Studio 的 LLM API Key，外部 Agent 會使用自己的模型。
+外部客戶端必須在同一台電腦上執行，或能夠存取其回環介面；雲端 Agent 無法直接存取此 localhost 端點。執行 MCP 工具不需要 KGStudio 的 LLM API Key，外部 Agent 會使用自己的模型。
 
 **仍然支援靜態託管。** 常規的 `dev`、`build` 和 `preview` 命令不會啟用 MCP 端點。`npm run build` 仍會產生可獨立部署到 GitHub Pages 等靜態託管服務的 `dist/`，GitHub Pages 部署工作流程保持不變。公開網頁不會連接 localhost。只有已啟用 MCP 的本地命令才會提供這個可選伺服器。
 
 ## 快速設定
 
-### 設定 K.G.Studio 音樂創作助手
+### 設定 KGStudio 音樂創作助手
 
-使用 K.G.Studio 音樂創作助手有兩種方式：一種是 **Local LLM (Browser)**，完全在瀏覽器中執行，無需 API Key、無需費用，且資料不會離開您的裝置；另一種是使用 **外部 LLM 提供方**，以獲得更高品質的回覆。
+使用 KGStudio 音樂創作助手有兩種方式：一種是 **Local LLM (Browser)**，完全在瀏覽器中執行，無需 API Key、無需費用，且資料不會離開您的裝置；另一種是使用 **外部 LLM 提供方**，以獲得更高品質的回覆。
 
 #### 方案 A：Local LLM (Browser) — 無需 API Key ✦
 
-K.G.Studio 可以藉助 WebGPU 加速，在瀏覽器中直接執行 **Gemma 4 E4B**。不會產生 API 呼叫，不會產生費用，您的資料也不會離開本機。
+KGStudio 可以藉助 WebGPU 加速，在瀏覽器中直接執行 **Gemma 4 E4B**。不會產生 API 呼叫，不會產生費用，您的資料也不會離開本機。
 
-  - 點擊這裡開始線上使用應用：[K.G.Studio (kgaudiolab.github.io/kgstudio)](https://kgaudiolab.github.io/kgstudio)
+  - 點擊這裡開始線上使用應用：[KGStudio (kgaudiolab.github.io/kgstudio)](https://kgaudiolab.github.io/kgstudio)
   - 在 **設定 ⚙️ → 音樂創作助手 → LLM 提供方** 中選擇 **本地 LLM（瀏覽器）**（預設選項）。
   - 第一次開啟聊天時，模型（約 2.8 GB）會自動下載，並快取在瀏覽器的 OPFS（Origin Private File System）中，後續啟動幾乎可即時使用。
   - 您也可以選擇設定 **上下文長度**（32k / 64k / 128k tokens）；數值越大，對顯存要求越高。
@@ -212,11 +219,11 @@ K.G.Studio 可以藉助 WebGPU 加速，在瀏覽器中直接執行 **Gemma 4 E4
 
 #### 方案 B：外部 LLM 提供方（更高品質）
 
-  - 點擊這裡開始線上使用應用：[K.G.Studio (kgaudiolab.github.io/kgstudio)](https://kgaudiolab.github.io/kgstudio)
+  - 點擊這裡開始線上使用應用：[KGStudio (kgaudiolab.github.io/kgstudio)](https://kgaudiolab.github.io/kgstudio)
   - [取得 OpenRouter API Key](https://openrouter.ai/keys)（需要一個 OpenRouter 帳號）。
   - 在 **設定 ⚙️ → 音樂創作助手 → LLM 提供方** 中選擇 **OpenAI Compatible**。
   - 在 **LLM 提供方（OpenAI 相容） → 密鑰** 中貼上您的 Key。（注意：在非 localhost 環境中，出於安全原因，您的 Key 預設不會被持久化；您可以在設定中啟用「Persist API Keys on Non-Localhost」以允許持久化，但這可能增加 XSS 風險。）
-  - 在 **LLM 提供方（OpenAI 相容） → 模型** 中輸入您從 [OpenRouter 模型頁面](https://openrouter.ai/models) 選擇的模型 ID。使用前請查看其價格和資料政策；K.G.Studio 與 OpenRouter 或任何模型提供方 **沒有關聯關係**。
+  - 在 **LLM 提供方（OpenAI 相容） → 模型** 中輸入您從 [OpenRouter 模型頁面](https://openrouter.ai/models) 選擇的模型 ID。使用前請查看其價格和資料政策；KGStudio 與 OpenRouter 或任何模型提供方 **沒有關聯關係**。
   - 在 **LLM 提供方（OpenAI 相容） → 基礎 URL** 中輸入 `https://openrouter.ai/api/v1`。
 
 **提示：**
@@ -232,7 +239,7 @@ K.G.Studio 可以藉助 WebGPU 加速，在瀏覽器中直接執行 **Gemma 4 E4
   - 拖動音符邊緣可調整長度；拖動音符主體可移動已選音符。
   - 使用鋼琴卷簾工具列右上角的 Snapping 功能可將編輯量化到網格。
 
-### 使用 K.G.Studio 音樂創作助手
+### 使用 KGStudio 音樂創作助手
   - 選取您希望助手處理的音樂區域，在聊天框中輸入提示詞；按 Enter 傳送，按 Shift+Enter 插入換行。
   - agent 會自動處理您的請求，並呼叫工具，在所選區域範圍內執行修改。某些任務可能需要一輪或多輪對話才能完成。
   - 請注意，AI 也可能出錯，因此您應始終檢查結果，並在必要時自行調整。您也可以透過復原/重做回退修改。
@@ -243,7 +250,7 @@ K.G.Studio 可以藉助 WebGPU 加速，在瀏覽器中直接執行 **Gemma 4 E4
 您可以在[這裡](./docs/USER_GUIDE.md)查看詳細使用者指南。
 
 ### 亮點功能
-- **K.G.Studio 音樂創作助手**：與由 LLM 驅動的 AI agent 進行對話；它會自動執行工具，對您所選區域內的音樂內容進行編輯。
+- **KGStudio 音樂創作助手**：與由 LLM 驅動的 AI agent 進行對話；它會自動執行工具，對您所選區域內的音樂內容進行編輯。
 - **瀏覽器內嵌 LLM，無需 API Key**：透過 WebGPU（LiteRT-LM）在瀏覽器中直接執行 **Gemma 4 E4B**。無 API 呼叫、無費用、資料不離開您的裝置。模型只需下載一次，隨後會快取在本地。
 - **瀏覽器內嵌分軌，無需伺服器**：使用 **UVR-MDX-NET-Inst_HQ_3**（2-stem：Vocals / Instrumental）或 **Demucs htdemucs_4s**（4-stem：Vocals / Drums / Bass / Others）將任意音訊區域拆分為 stems。兩者都完全在瀏覽器中透過 ONNX Runtime WebGPU 執行。
 - **音訊和弦檢測**：為音訊區域開啟 Piano Roll 後執行 **Detect Chords**，即可透過零依賴 FFT 流水線自動分析錄音並填充全域 Chord Track，同時支援靈敏度、穩定性和七和弦檢測等設定。
@@ -260,7 +267,7 @@ K.G.Studio 可以藉助 WebGPU 加速，在瀏覽器中直接執行 **Gemma 4 E4
 
 ## 設定
 
-K.G.Studio 會從 `./public/config.json` 載入預設設定（內部也提供回退預設值），並透過 `ConfigManager` + IndexedDB 將使用者修改持久化到瀏覽器中。IndexedDB 是瀏覽器在您裝置上的本地資料庫；資料不會離開您的機器，如果您清除此站點的資料，它也會被清除。請透過應用程式內的設定面板修改設定。
+KGStudio 會從 `./public/config.json` 載入預設設定（內部也提供回退預設值），並透過 `ConfigManager` + IndexedDB 將使用者修改持久化到瀏覽器中。IndexedDB 是瀏覽器在您裝置上的本地資料庫；資料不會離開您的機器，如果您清除此站點的資料，它也會被清除。請透過應用程式內的設定面板修改設定。
 
 - **通用**
   - Soundfont 基礎 URL（樂器採樣 CDN）
@@ -276,14 +283,14 @@ K.G.Studio 會從 `./public/config.json` 載入預設設定（內部也提供回
 
 ### 連線性與隱私
 
-- K.G.Studio 完全在客戶端執行。執行應用不需要任何第一方伺服器。
+- KGStudio 完全在客戶端執行。執行應用不需要任何第一方伺服器。
 - 專案和音訊檔案儲存在本地瀏覽器的 OPFS（Origin Private File System）中；設定儲存在 IndexedDB 中。
 - 網路存取僅用於：
   - 載入應用及下載樂器採樣、圖片、模型等資源
   - 將提示詞及相關專案上下文傳送至您選擇的外部 LLM 提供方（例如 OpenAI 或 OpenAI 相容服務）
   - 透過 `dev:mcp` 或 `preview:mcp` 明確啟用後，與本地 MCP 橋接服務通訊，讓外部 Agent 能夠使用瀏覽器中的音樂工具
 - 除上述情況外，應用均可在本地工作。如果您阻止採樣或 LLM 端點，應用仍可載入；受影響的回放和 AI 功能需要這些端點可用。
-- 出於安全考量，當應用執行在非本地主機環境中時，我們預設不會將您的 API Key 持久化到 IndexedDB（以降低 XSS 風險）。這表示您每次啟動 K.G.Studio 時都需要重新輸入。如需在非本地主機環境中啟用持久化，請在設定中開啟「Persist API Keys on Non-Localhost」（不建議在共享或生產環境中啟用）。
+- 出於安全考量，當應用執行在非本地主機環境中時，我們預設不會將您的 API Key 持久化到 IndexedDB（以降低 XSS 風險）。這表示您每次啟動 KGStudio 時都需要重新輸入。如需在非本地主機環境中啟用持久化，請在設定中開啟「Persist API Keys on Non-Localhost」（不建議在共享或生產環境中啟用）。
 
 ## 使用應用
 
@@ -342,10 +349,10 @@ K.G.Studio 會從 `./public/config.json` 載入預設設定（內部也提供回
 
 ## AI 助手
 
-### 使用 K.G.Studio 音樂創作助手
+### 使用 KGStudio 音樂創作助手
 
 - 請先按照前文說明完成 LLM 提供方設定。
-- 您可以在右側找到 K.G.Studio 音樂創作助手聊天框。如果目前未顯示，可點擊工具列中的 Chat 🗨️ 按鈕開啟。
+- 您可以在右側找到 KGStudio 音樂創作助手聊天框。如果目前未顯示，可點擊工具列中的 Chat 🗨️ 按鈕開啟。
 - 選取您希望助手處理的區域，在聊天框中輸入提示詞；按 Enter 傳送，按 Shift+Enter 插入換行。
 - agent 會自動處理您的請求，並呼叫工具，在所選區域範圍內執行修改。某些任務可能需要一輪或多輪對話才能完成。
 - 請注意，AI 也可能出錯，因此您應始終檢查結果，並在必要時自行調整。您也可以透過復原/重做回退修改。
@@ -378,13 +385,13 @@ OpenRouter 是一個統一接入平台，可讓您存取來自多個提供方的
 5. 在 **LLM 提供方（OpenAI 相容） → 模型** 中輸入您所選的模型名。
 6. 在 **LLM 提供方（OpenAI 相容） → 基礎 URL** 中填入 `https://openrouter.ai/api/v1`。
 
-您也可以在 [OpenRouter 模型頁面](https://openrouter.ai/models) 瀏覽目前可用的免費模型。可用性會隨時間變化；K.G.Studio 不再推薦用於音樂編輯的特定免費模型。
+您也可以在 [OpenRouter 模型頁面](https://openrouter.ai/models) 瀏覽目前可用的免費模型。可用性會隨時間變化；KGStudio 不再推薦用於音樂編輯的特定免費模型。
 
 ### 關於 agent 與 LLM 提供方
 
-出於安全考量，當您從非本地主機環境使用 K.G.Studio 時，API Key 預設不會持久化到 IndexedDB 中；這表示您每次啟動 K.G.Studio 時都需要重新輸入。如需在非本地主機環境中啟用持久化，請在設定中開啟「Persist API Keys on Non-Localhost」（不建議在共享或生產環境中啟用）。
+出於安全考量，當您從非本地主機環境使用 KGStudio 時，API Key 預設不會持久化到 IndexedDB 中；這表示您每次啟動 KGStudio 時都需要重新輸入。如需在非本地主機環境中啟用持久化，請在設定中開啟「Persist API Keys on Non-Localhost」（不建議在共享或生產環境中啟用）。
 
-K.G.Studio 不提供也不託管上述任何模型，也不隸屬於任何模型提供方。所有資料都儲存在您的本地裝置中；K.G.Studio 不會蒐集或傳輸您的資料。若您向第三方模型提供方傳送任何資料，相關責任由您自行承擔。
+KGStudio 不提供也不託管上述任何模型，也不隸屬於任何模型提供方。所有資料都儲存在您的本地裝置中；KGStudio 不會蒐集或傳輸您的資料。若您向第三方模型提供方傳送任何資料，相關責任由您自行承擔。
 
 ## AI 音樂工具
 
@@ -394,13 +401,13 @@ K.G.Studio 不提供也不託管上述任何模型，也不隸屬於任何模型
 
 **寫下音符。聽見演奏。**
 
-為您的編曲注入富有表現力的樂器聲音。K.G.Studio 的 **AI 樂器**由 **[InstVELA (M01Preview)](https://huggingface.co/KGAudioLab/InstVELA-models-onnx)** 驅動，將 MIDI 轉化為帶有音高變化與動態起伏的弦樂音訊，賦予音樂線條更多變化與個性。
+為您的編曲注入富有表現力的樂器聲音。KGStudio 的 **AI 樂器**由 **[InstVELA (M01Preview)](https://huggingface.co/KGAudioLab/InstVELA-models-onnx)** 驅動，將 MIDI 轉化為帶有音高變化與動態起伏的弦樂音訊，賦予音樂線條更多變化與個性。
 
 首個版本帶來 **AI 弦樂**：**小提琴、中提琴、大提琴和低音提琴**，支援**長弓、跳弓和撥弦**演奏法。在鋼琴卷簾中編寫音符，或匯入已有的 MIDI 聲部，為每個音符設定演奏法，再與專案中的其他聲部一同聆聽。MIDI 始終可以編輯；取消選取新建或編輯過的片段時，自動渲染會更新對應音訊。
 
 樂器模型**直接在瀏覽器中執行**，在支援的硬體上藉助 WebGPU 加速。模型下載後快取於本地，樂器渲染所用的 MIDI 與生成的音訊均保留在您的裝置上。
 
-從一段抒情旋律開始，加入支撐和聲的低音線條，再逐個聲部構建弦樂編曲——這一切都可以在 K.G.Studio 中完成。
+從一段抒情旋律開始，加入支撐和聲的低音線條，再逐個聲部構建弦樂編曲——這一切都可以在 KGStudio 中完成。
 
 > *M01Preview 是一個預覽版本，目前支援單聲部弦樂。渲染音訊可能存在瑕疵，或出現不夠自然的演奏片段。我們正在積極微調模型，以提升音質和音樂表現力，也歡迎您提供回饋，幫助我們改進後續版本。*
 
@@ -468,7 +475,7 @@ K.G.Studio 不提供也不託管上述任何模型，也不隸屬於任何模型
 
 ## 需要幫助
 
-我們正在尋找貢獻者，一起讓 K.G.Studio 變得更好。無論您是開發者、音樂人還是設計師，您的專長都能帶來實際價值。
+我們正在尋找貢獻者，一起讓 KGStudio 變得更好。無論您是開發者、音樂人還是設計師，您的專長都能帶來實際價值。
 
 ### 您可以如何參與
 
@@ -503,12 +510,12 @@ K.G.Studio 不提供也不託管上述任何模型，也不隸屬於任何模型
 
 有關目前的開發重點與瀏覽器平台限制，請參閱[專案狀態](#專案狀態)。
 
-K.G.Studio 不提供也不託管任何 LLM 模型，也不隸屬於任何模型提供方。所有資料都儲存在您的本地裝置中；K.G.Studio 不會蒐集或傳輸您的資料。若您向第三方模型提供方傳送任何資料，相關責任由您自行承擔。
+KGStudio 不提供也不託管任何 LLM 模型，也不隸屬於任何模型提供方。所有資料都儲存在您的本地裝置中；KGStudio 不會蒐集或傳輸您的資料。若您向第三方模型提供方傳送任何資料，相關責任由您自行承擔。
 
 ## 授權條款
 
 本專案基於 Apache License, Version 2.0 授權，並附帶額外條款（參見 `LICENSE`）：
 - 不得使用本軟體或相關素材申請專利
-- 當用於公開或商業產品時需要署名（「Powered by K.G.Studio」）
+- 當用於公開或商業產品時需要署名（「Powered by KGStudio」）
 
 第三方聲明（FluidR3_GM SoundFont、midi-js-soundfonts、VexFlow、Hopkins Media Services、prompt structure notes、Gemma 4 E4B、UVR-MDX-NET-Inst_HQ_3、MediaPipe、Meyda、web-audio-beat-detector、tonal、htdemucs_4s、onnxruntime-web、AIRE 和 demucs-web）已包含在 `LICENSE` 中。

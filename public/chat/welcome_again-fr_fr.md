@@ -8,4 +8,4 @@ Conseils :
 - Tapez `/help` pour ouvrir l’aide.
 - Tapez `/hotkeys` pour afficher le guide des raccourcis.
 
-Bonne composition avec l’assistant musical K.G.Studio.
+Bonne composition avec l’assistant musical KGStudio.
