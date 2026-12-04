@@ -8,4 +8,4 @@ Tips:
 - Type `/help` to view the help message.
 - Type `/hotkeys` to view the hotkeys guide.
 
-Have fun composing with K.G.Studio Musician Assistant.
+Have fun composing with KGStudio Musician Assistant.

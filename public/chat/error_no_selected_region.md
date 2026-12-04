@@ -2,7 +2,7 @@
 
 Please select a MIDI region in your track to continue.
 
-The K.G.Studio Musician Assistant Agent can only add, remove, or edit notes within the boundaries of the selected region. Ensure your region's start and end beats covers the musical section you want to work on. The agent will focus its edits within this region, though it may reference music outside the selection if needed for context.
+The KGStudio Musician Assistant Agent can only add, remove, or edit notes within the boundaries of the selected region. Ensure your region's start and end beats covers the musical section you want to work on. The agent will focus its edits within this region, though it may reference music outside the selection if needed for context.
 
 When the agent is not working well, try to reduce the region size to limit the scope of the agent's work.
 

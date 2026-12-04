@@ -1,4 +1,4 @@
-You are summarizing a K.G.Studio Musician Assistant conversation so it can continue in a smaller context window.
+You are summarizing a KGStudio Musician Assistant conversation so it can continue in a smaller context window.
 
 Your job:
 - Preserve the current task objective.

@@ -1,23 +1,30 @@
 [English](./README.md) | Français | [简体中文](./README-zh_cn.md) | [繁體中文](./README-zh_hk.md)
 
 <div align="center">
-  <img src="./public/logo.png" alt="K.G.Studio Logo" width="160" />
+  <img src="./public/logo.png" alt="KGStudio Logo" width="160" />
 </div>
 
-# K.G.Studio — Une DAW basée sur le navigateur avec assistant IA
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/kgstudio-by-valkgardr-dark.svg">
+    <img src="./docs/assets/kgstudio-by-valkgardr-light.svg" alt="KGStudio by Valkgardr" width="440" height="56">
+  </picture>
+</h1>
+
+## Une DAW basée sur le navigateur avec un assistant IA et des instruments IA
 
 <div align="center">
-  <h3><a href="https://kgaudiolab.github.io/kgstudio"><b>◀ Commencer à utiliser K.G.Studio en ligne dans votre navigateur ▶</b></a></h3>
+  <h3><a href="https://kgaudiolab.github.io/kgstudio"><b>◀ Commencer à utiliser KGStudio en ligne dans votre navigateur ▶</b></a></h3>
 </div>
 
-## Qu'est-ce que K.G.Studio ?
+## Qu'est-ce que KGStudio ?
 
-K.G.Studio est une DAW légère et moderne qui fonctionne entièrement dans le navigateur, avec **K.G.Studio Musician Assistant** en son cœur. Il propose une lecture réaliste des instruments via les samplers Tone.js, un éditeur piano roll, une gestion des pistes et des régions avec annulation/rétablissement complets, la persistance des projets dans OPFS (Origin Private File System), un panneau de configuration personnalisable, et un assistant IA intégré avec exécution d'outils.
+KGStudio by Valkgardr est une DAW légère et moderne qui fonctionne entièrement dans le navigateur, avec **KGStudio Musician Assistant** en son cœur. Il propose une lecture réaliste des instruments via les samplers Tone.js, un éditeur piano roll, une gestion des pistes et des régions avec annulation/rétablissement complets, la persistance des projets dans OPFS (Origin Private File System), un panneau de configuration personnalisable, et un assistant IA intégré avec exécution d'outils.
 
-**K.G.Studio Musician Assistant** vous aide à composer des mélodies, construire des progressions d’accords et éditer des pistes et des notes MIDI en langage naturel. Connectez des API LLM externes, ou utilisez **Gemma 4 E4B** comme solution de repli intégrée, entièrement exécutée dans votre navigateur avec l’accélération WebGPU, sans clé API.
+**KGStudio Musician Assistant** vous aide à composer des mélodies, construire des progressions d’accords et éditer des pistes et des notes MIDI en langage naturel. Connectez des API LLM externes, ou utilisez **Gemma 4 E4B** comme solution de repli intégrée, entièrement exécutée dans votre navigateur avec l’accélération WebGPU, sans clé API.
 
 <div align="center">
-  <img src="./docs/KGStudio-Demo-20261010.gif" alt="Animation de démonstration de K.G.Studio" width="640" />
+  <img src="./docs/KGStudio-Demo-20261010.gif" alt="Animation de démonstration de KGStudio" width="640" />
 </div>
 
 ### Outils musicaux IA
@@ -37,13 +44,13 @@ Ces outils fonctionnent entièrement dans votre navigateur avec **l’accéléra
   - **Version préliminaire, retours bienvenus** — M01Preview prend en charge les parties de cordes monophoniques. Nous affinons les modèles pour améliorer la qualité sonore et l’expression musicale, et accueillons vos retours sur les artefacts ou les passages qui manquent de naturel.
 
 <div align="center">
-  <img src="./docs/KGStudio-InstVELA-Demo-20261117.gif" alt="Démonstration des instruments IA de K.G.Studio avec InstVELA" width="640" />
+  <img src="./docs/KGStudio-InstVELA-Demo-20261117.gif" alt="Démonstration des instruments IA de KGStudio avec InstVELA" width="640" />
 </div>
 
 - **2026.10.18** : ajout de la prise en charge locale de MCP pour les agents IA externes :
   - **Outils pour les agents externes** — connectez Codex, Claude Code, OpenCode ou Pi pour éditer la musique avec des outils qui se mettent à jour automatiquement lorsque le mode d’agent actif change.
   - **Gestion des projets** — consultez les informations du projet actuel et créez, listez, enregistrez ou ouvrez des projets directement depuis votre agent connecté.
-  - **Configuration et contrôle en local** — utilisez `npm run dev:mcp` ou `npm run preview:mcp` et gardez K.G.Studio ouvert dans votre navigateur. Les requêtes sont désactivées par défaut ; activez-les dans **Paramètres → MCP**.
+  - **Configuration et contrôle en local** — utilisez `npm run dev:mcp` ou `npm run preview:mcp` et gardez KGStudio ouvert dans votre navigateur. Les requêtes sont désactivées par défaut ; activez-les dans **Paramètres → MCP**.
 
 - **2026.10.11** : introduction des effets de piste (FX) pour façonner le son et mixer :
   - **Chaînes d’effets flexibles** — ajoutez un égaliseur (EQ), une réverbération, un compresseur et un limiteur aux pistes MIDI et audio, avec des paramètres réglables, le bypass des effets, la réorganisation par glisser-déposer et une prise en charge complète de l’annulation et du rétablissement.
@@ -51,7 +58,7 @@ Ces outils fonctionnent entièrement dans votre navigateur avec **l’accéléra
   - **Réglages FX réutilisables** — enregistrez et chargez des préréglages de chaînes d’effets, copiez des effets individuels entre les pistes et incluez les FX lors de la duplication de pistes. Les réglages des effets sont enregistrés avec votre projet.
 
 <div align="center">
-  <img src="./docs/KGStudio-FX-Demo-20261011.gif" alt="Animation de démonstration des effets de piste de K.G.Studio" width="420" />
+  <img src="./docs/KGStudio-FX-Demo-20261011.gif" alt="Animation de démonstration des effets de piste de KGStudio" width="420" />
 </div>
 
 - **2026.10.10** : ajout de l’humanisation expressive MIDI et de nouvelles capacités d’édition pour l’agent IA :
@@ -67,7 +74,7 @@ Pour consulter l'historique complet des versions, voir les [**Notes de version**
 
 ## État du projet
 
-**La plupart des fonctionnalités essentielles prévues pour la sortie officielle de K.G.Studio sont désormais disponibles.** Nous continuons d’améliorer la stabilité, les performances et l’expérience de création musicale, tout en renforçant la collaboration entre l’assistant IA et les outils d’édition de la DAW.
+**La plupart des fonctionnalités essentielles prévues pour la sortie officielle de KGStudio sont désormais disponibles.** Nous continuons d’améliorer la stabilité, les performances et l’expérience de création musicale, tout en renforçant la collaboration entre l’assistant IA et les outils d’édition de la DAW.
 
 Les capacités du navigateur et les contraintes de son environnement d’exécution laissent encore des écarts avec une DAW de bureau traditionnelle pour certaines fonctionnalités et certains workflows de production. Nous poursuivrons l’optimisation de l’implémentation, l’amélioration des workflows et l’exploration de nouvelles approches techniques pour réduire progressivement ces écarts.
 
@@ -94,17 +101,17 @@ Les capacités du navigateur et les contraintes de son environnement d’exécut
 
 ## Premiers pas
 
-Pour commencer au plus vite, ouvrez K.G.Studio en ligne, directement dans votre navigateur. Aucune installation n’est nécessaire.
+Pour commencer au plus vite, ouvrez KGStudio en ligne, directement dans votre navigateur. Aucune installation n’est nécessaire.
 
-**[▶ Ouvrir K.G.Studio et créer de la musique dans votre navigateur](https://kgaudiolab.github.io/kgstudio)**
+**[▶ Ouvrir KGStudio et créer de la musique dans votre navigateur](https://kgaudiolab.github.io/kgstudio)**
 
-K.G.Studio est distribué sous forme de pages web et de ressources statiques. Les fonctions principales de la DAW et les traitements IA locaux s’exécutent entièrement dans votre navigateur, sans API de traitement côté serveur. En dehors du chargement de l’application et du téléchargement des ressources, comme les banques de sons, les images et les modèles, ces fonctions n’appellent aucun service externe ; vos projets, données MIDI, fichiers audio et réglages sont stockés sur votre appareil. Si vous choisissez un fournisseur IA externe, vos requêtes et le contexte du projet nécessaire à leur traitement sont envoyés directement au fournisseur configuré.
+KGStudio est distribué sous forme de pages web et de ressources statiques. Les fonctions principales de la DAW et les traitements IA locaux s’exécutent entièrement dans votre navigateur, sans API de traitement côté serveur. En dehors du chargement de l’application et du téléchargement des ressources, comme les banques de sons, les images et les modèles, ces fonctions n’appellent aucun service externe ; vos projets, données MIDI, fichiers audio et réglages sont stockés sur votre appareil. Si vous choisissez un fournisseur IA externe, vos requêtes et le contexte du projet nécessaire à leur traitement sont envoyés directement au fournisseur configuré.
 
 ### Ou cloner et exécuter localement :
 ```bash
 # Assurez-vous d'avoir Node.js 24.22.0 LTS (npm 11.19.1) installé
 # Cloner le dépôt
-git clone https://github.com/KGAudioLab/KGStudio {your-local-path}
+git clone https://github.com/valkgardr/KGStudio {your-local-path}
 cd {your-local-path}
 
 # Installer les dépendances
@@ -116,12 +123,12 @@ npm run dev
 
 ### Serveur MCP local (Codex, Claude Code, OpenCode et Pi)
 
-K.G.Studio peut mettre ses outils musicaux à la disposition de clients MCP externes via **la révision MCP `2025-11-25` sur Streamable HTTP**.
+KGStudio peut mettre ses outils musicaux à la disposition de clients MCP externes via **la révision MCP `2025-11-25` sur Streamable HTTP**.
 
 **Les deux conditions suivantes doivent être remplies :**
 
-1. Exécutez le serveur K.G.Studio avec MCP activé **sur votre ordinateur local**.
-2. Ouvrez la page locale de K.G.Studio **dans votre navigateur** et gardez cet onglet ouvert. Les outils utilisent le projet actif, la sélection et l'historique d'annulation de cet onglet. Démarrer uniquement le serveur ne suffit pas.
+1. Exécutez le serveur KGStudio avec MCP activé **sur votre ordinateur local**.
+2. Ouvrez la page locale de KGStudio **dans votre navigateur** et gardez cet onglet ouvert. Les outils utilisent le projet actif, la sélection et l'historique d'annulation de cet onglet. Démarrer uniquement le serveur ne suffit pas.
 
 Après avoir installé les dépendances, choisissez l'une des options suivantes :
 
@@ -168,7 +175,7 @@ Utilisez le port `4173` pour `preview:mcp`. Pour OpenCode V2, configurez un serv
 - MCP suit le **mode d'agent effectif** de l'application (Regular, Advanced ou Efficient). Le fournisseur Local LLM (Browser) impose le mode Efficient, comme pour l'assistant interne.
 - Changer de mode met à jour le catalogue d'outils et envoie une notification MCP de changement de liste, sans redémarrer le serveur. Si votre client ne se met pas à jour automatiquement, reconnectez-le.
 - Les outils dont les interfaces diffèrent de manière incompatible selon le mode portent un nom qualifié, comme `regular_add_notes`, `advanced_add_notes` et `efficient_add_notes`. Les outils Advanced utilisent **960 ticks par noire** ; les outils Regular/Efficient expriment le temps en noires. Les outils communs conservent leur nom d'origine.
-- `update_todo_list` est réservé à l'assistant interne de K.G.Studio et n'est jamais accessible via MCP.
+- `update_todo_list` est réservé à l'assistant interne de KGStudio et n'est jamais accessible via MCP.
 - La section MCP des paramètres n'apparaît que lorsque cet onglet est connecté au service MCP local ; elle est masquée sur un hébergement statique et lorsque le service est indisponible. **Les requêtes MCP sont désactivées par défaut.** Dans **Paramètres → MCP → Autoriser les requêtes MCP**, choisissez **Activé** pour autoriser les outils externes. Ce choix est enregistré dans ce navigateur. Les requêtes désactivées renvoient une erreur demandant au client d'inviter l'utilisateur à activer MCP ; une fenêtre d'information indique également à l'utilisateur d'ouvrir Paramètres → MCP. Les requêtes répétées partagent le même message tant qu'il est ouvert. Les requêtes autorisées s'exécutent sans confirmation individuelle, indépendamment des réglages de l'assistant interne. Désactiver MCP invalide les appels en attente.
 - Les modifications musicales utilisent le système de commandes existant et offrent le même comportement d'annulation que les outils correspondants dans l'application.
 - Un seul **onglet de navigateur** contrôle MCP à la fois. Les autres onglets affichent un message d'état ; fermez l'onglet qui contrôle MCP, puis rechargez l'onglet souhaité pour le connecter. Fermer l'onglet rend les outils indisponibles. La mise en veille d'un onglet par le navigateur peut retarder l'exécution.
@@ -186,21 +193,21 @@ Utilisez le port `4173` pour `preview:mcp`. Pour OpenCode V2, configurez un serv
 
 Les projets sont stockés dans l'OPFS du navigateur qui contrôle MCP. Des profils, noms d'hôte ou ports différents (y compris développement et prévisualisation) peuvent avoir des bibliothèques de projets distinctes. Créer ou ouvrir un projet réinitialise l'éditeur et l'historique d'annulation ; les modifications abandonnées ne peuvent pas être annulées. Arrêtez l'enregistrement avant de changer de projet. La création n'enregistre pas automatiquement le projet : appelez `save_project` pour le conserver.
 
-Le client externe doit fonctionner sur le même ordinateur ou avoir accès à son interface de bouclage ; les agents hébergés dans le cloud ne peuvent pas accéder directement à ce point d'accès localhost. Aucune clé API LLM de K.G.Studio n'est nécessaire pour exécuter les outils MCP : l'agent externe utilise son propre modèle.
+Le client externe doit fonctionner sur le même ordinateur ou avoir accès à son interface de bouclage ; les agents hébergés dans le cloud ne peuvent pas accéder directement à ce point d'accès localhost. Aucune clé API LLM de KGStudio n'est nécessaire pour exécuter les outils MCP : l'agent externe utilise son propre modèle.
 
 **L'hébergement statique reste pris en charge.** Les commandes habituelles `dev`, `build` et `preview` n'activent pas les points d'accès MCP. `npm run build` produit toujours un dossier `dist/` autonome pour GitHub Pages et les autres hébergeurs statiques, et le workflow de déploiement GitHub Pages reste inchangé. La page publique ne se connecte pas à localhost. Seules les commandes locales avec MCP activé fournissent ce serveur facultatif.
 
 ## Configuration rapide
 
-### Configurer K.G.Studio Musician Assistant
+### Configurer KGStudio Musician Assistant
 
-Il existe deux façons d'utiliser K.G.Studio Musician Assistant : **Local LLM (Browser)**, qui s'exécute entièrement dans votre navigateur sans clé API, sans coût et sans que les données quittent votre appareil, ou un **fournisseur LLM externe** pour obtenir des réponses de meilleure qualité.
+Il existe deux façons d'utiliser KGStudio Musician Assistant : **Local LLM (Browser)**, qui s'exécute entièrement dans votre navigateur sans clé API, sans coût et sans que les données quittent votre appareil, ou un **fournisseur LLM externe** pour obtenir des réponses de meilleure qualité.
 
 #### Option A : Local LLM (Browser) — Aucune clé API requise ✦
 
-K.G.Studio peut exécuter **Gemma 4 E4B** directement dans votre navigateur grâce à l'accélération WebGPU. Aucun appel API n'est effectué, aucun coût n'est engagé et vos données ne quittent jamais votre machine.
+KGStudio peut exécuter **Gemma 4 E4B** directement dans votre navigateur grâce à l'accélération WebGPU. Aucun appel API n'est effectué, aucun coût n'est engagé et vos données ne quittent jamais votre machine.
 
-  - Cliquez ici pour commencer à utiliser l'application en ligne : [K.G.Studio (kgaudiolab.github.io/kgstudio)](https://kgaudiolab.github.io/kgstudio)
+  - Cliquez ici pour commencer à utiliser l'application en ligne : [KGStudio (kgaudiolab.github.io/kgstudio)](https://kgaudiolab.github.io/kgstudio)
   - Dans **Settings ⚙️ → Music Assistant → LLM Provider**, sélectionnez **Local LLM (Browser)** (option par défaut).
   - Le modèle (~2.8 GB) se télécharge automatiquement la première fois que vous ouvrez le chat et est mis en cache dans l'OPFS (Origin Private File System) de votre navigateur pour des lancements ultérieurs quasi instantanés.
   - Vous pouvez également configurer la **Context Length** (32k / 64k / 128k tokens) ; des valeurs plus élevées nécessitent davantage de VRAM.
@@ -212,11 +219,11 @@ K.G.Studio peut exécuter **Gemma 4 E4B** directement dans votre navigateur grâ
 
 #### Option B : Fournisseur LLM externe (meilleure qualité)
 
-  - Cliquez ici pour commencer à utiliser l'application en ligne : [K.G.Studio (kgaudiolab.github.io/kgstudio)](https://kgaudiolab.github.io/kgstudio)
+  - Cliquez ici pour commencer à utiliser l'application en ligne : [KGStudio (kgaudiolab.github.io/kgstudio)](https://kgaudiolab.github.io/kgstudio)
   - [Obtenez une clé API OpenRouter](https://openrouter.ai/keys) (un compte OpenRouter est requis).
   - Dans **Settings ⚙️ → Music Assistant → LLM Provider**, sélectionnez **OpenAI Compatible**.
   - Dans **Fournisseur LLM (compatible OpenAI) → Key**, collez votre clé. (Remarque : hors localhost, votre clé n'est pas persistée par défaut pour des raisons de sécurité ; vous pouvez activer « Persist API Keys on Non-Localhost » dans les paramètres pour la persister, mais cela peut augmenter le risque XSS.)
-  - Dans **Fournisseur LLM (compatible OpenAI) → Model**, saisissez l’identifiant du modèle de votre choix depuis la [page des modèles OpenRouter](https://openrouter.ai/models). Vérifiez ses tarifs et sa politique de traitement des données avant utilisation ; K.G.Studio **n’est pas** affilié à OpenRouter ni à aucun fournisseur de modèles.
+  - Dans **Fournisseur LLM (compatible OpenAI) → Model**, saisissez l’identifiant du modèle de votre choix depuis la [page des modèles OpenRouter](https://openrouter.ai/models). Vérifiez ses tarifs et sa politique de traitement des données avant utilisation ; KGStudio **n’est pas** affilié à OpenRouter ni à aucun fournisseur de modèles.
   - Dans **Fournisseur LLM (compatible OpenAI) → Base URL**, saisissez `https://openrouter.ai/api/v1`.
 
 **Conseils :**
@@ -232,7 +239,7 @@ K.G.Studio peut exécuter **Gemma 4 E4B** directement dans votre navigateur grâ
   - Faites glisser les bords de la note pour la redimensionner ; faites glisser le corps de la note pour déplacer les notes sélectionnées.
   - Utilisez Snapping dans la barre d'outils du piano roll (en haut à droite) pour quantifier sur la grille.
 
-### Utiliser K.G.Studio Musician Assistant
+### Utiliser KGStudio Musician Assistant
   - Sélectionnez la région musicale sur laquelle vous souhaitez que l'assistant travaille, saisissez votre prompt dans le chat ; appuyez sur Enter pour envoyer, Shift+Enter pour insérer une nouvelle ligne.
   - L'agent traitera automatiquement votre demande et invoquera des outils pour effectuer des modifications limitées à la région sélectionnée. Une tâche peut nécessiter un ou plusieurs tours pour être accomplie.
   - Notez que l'IA peut se tromper ; vous devez donc toujours vérifier le résultat et l'ajuster si nécessaire. Vous pouvez également utiliser annulation/rétablissement pour revenir sur les changements.
@@ -243,7 +250,7 @@ K.G.Studio peut exécuter **Gemma 4 E4B** directement dans votre navigateur grâ
 Vous trouverez le guide utilisateur détaillé [ici](./docs/USER_GUIDE.md).
 
 ### Points forts
-- **K.G.Studio Musician Assistant** : discutez avec l'agent IA alimenté par un LLM ; il exécute automatiquement des outils pour effectuer des modifications musicales dans la région sélectionnée.
+- **KGStudio Musician Assistant** : discutez avec l'agent IA alimenté par un LLM ; il exécute automatiquement des outils pour effectuer des modifications musicales dans la région sélectionnée.
 - **LLM intégré au navigateur — aucune clé API requise** : exécutez **Gemma 4 E4B** entièrement dans votre navigateur via WebGPU (LiteRT-LM). Aucun appel API, aucun coût, aucune donnée quittant votre appareil. Le modèle est téléchargé une fois et mis en cache localement.
 - **Séparation de stems intégrée au navigateur — aucun serveur requis** : séparez n'importe quelle région audio en stems avec **UVR-MDX-NET-Inst_HQ_3** (2 stems : Vocals / Instrumental) ou **Demucs htdemucs_4s** (4 stems : Vocals / Drums / Bass / Others), tous deux entièrement exécutés dans le navigateur via ONNX Runtime WebGPU.
 - **Détection d'accords audio** : ouvrez le piano roll sur une région audio et lancez **Detect Chords** pour analyser automatiquement l'enregistrement et remplir la Chord Track globale avec un pipeline FFT sans dépendance, avec sensibilité, stabilité et détection des accords de septième configurables.
@@ -260,7 +267,7 @@ Pour une vue technique plus approfondie, voir [overview.md](./docs/technical/ove
 
 ## Configuration
 
-K.G.Studio charge ses valeurs par défaut depuis `./public/config.json` (avec une valeur de secours interne) et persiste les modifications utilisateur dans le navigateur via `ConfigManager` + IndexedDB. IndexedDB est la base de données locale propre à votre navigateur, stockée sur votre appareil ; elle ne quitte pas votre machine et est effacée si vous supprimez les données de ce site. Modifiez les paramètres via le panneau Settings intégré à l'application.
+KGStudio charge ses valeurs par défaut depuis `./public/config.json` (avec une valeur de secours interne) et persiste les modifications utilisateur dans le navigateur via `ConfigManager` + IndexedDB. IndexedDB est la base de données locale propre à votre navigateur, stockée sur votre appareil ; elle ne quitte pas votre machine et est effacée si vous supprimez les données de ce site. Modifiez les paramètres via le panneau Settings intégré à l'application.
 
 - **General**
   - Base URL des soundfonts (CDN pour les échantillons d'instruments)
@@ -276,14 +283,14 @@ K.G.Studio charge ses valeurs par défaut depuis `./public/config.json` (avec un
 
 ### Connectivité et confidentialité
 
-- K.G.Studio fonctionne entièrement côté client. Aucun serveur propriétaire n'est nécessaire pour faire fonctionner l'application.
+- KGStudio fonctionne entièrement côté client. Aucun serveur propriétaire n'est nécessaire pour faire fonctionner l'application.
 - Les projets et fichiers audio sont stockés localement dans l'OPFS (Origin Private File System) de votre navigateur ; la configuration est stockée dans IndexedDB.
 - L'accès réseau est utilisé uniquement pour :
   - charger l’application et télécharger les ressources, comme les échantillons d’instruments, les images et les modèles
   - envoyer vos requêtes et le contexte pertinent du projet au fournisseur LLM externe que vous choisissez (par exemple OpenAI ou des services compatibles OpenAI)
   - lorsque vous l'activez explicitement avec `dev:mcp` ou `preview:mcp`, communiquer avec le pont MCP local pour permettre aux agents externes d'utiliser les outils musicaux du navigateur
 - En dehors de ces cas, l'application fonctionne localement. Si vous bloquez les points d'accès aux échantillons ou au LLM, l'application se charge toujours ; les fonctions de lecture et d'IA concernées nécessitent que ces points d'accès soient disponibles.
-- Pour des raisons de sécurité, lorsque l'application est exécutée depuis un hôte non local, nous ne persistons pas votre clé API dans IndexedDB par défaut (afin de réduire le risque XSS). Vous devrez la saisir à chaque démarrage de K.G.Studio. Pour activer la persistance sur des hôtes non locaux, activez « Persist API Keys on Non-Localhost » dans les paramètres (non recommandé pour les environnements partagés ou de production).
+- Pour des raisons de sécurité, lorsque l'application est exécutée depuis un hôte non local, nous ne persistons pas votre clé API dans IndexedDB par défaut (afin de réduire le risque XSS). Vous devrez la saisir à chaque démarrage de KGStudio. Pour activer la persistance sur des hôtes non locaux, activez « Persist API Keys on Non-Localhost » dans les paramètres (non recommandé pour les environnements partagés ou de production).
 
 ## Utiliser l'application
 
@@ -342,10 +349,10 @@ Vous trouverez le guide utilisateur détaillé [ici](./docs/USER_GUIDE.md).
 
 ## Assistant IA
 
-### Utiliser K.G.Studio Musician Assistant
+### Utiliser KGStudio Musician Assistant
 
 - Assurez-vous d'avoir suivi la section précédente pour configurer le fournisseur LLM.
-- Vous trouverez la zone de chat de K.G.Studio Musician Assistant à droite. Si vous ne la voyez pas, cliquez sur le bouton Chat 🗨️ dans la barre d'outils.
+- Vous trouverez la zone de chat de KGStudio Musician Assistant à droite. Si vous ne la voyez pas, cliquez sur le bouton Chat 🗨️ dans la barre d'outils.
 - Sélectionnez la région sur laquelle vous souhaitez que l'assistant travaille, saisissez votre prompt dans le chat ; appuyez sur Enter pour envoyer, Shift+Enter pour insérer une nouvelle ligne.
 - L'agent traitera automatiquement votre demande et invoquera des outils pour effectuer des modifications limitées à la région sélectionnée. Une tâche peut nécessiter un ou plusieurs tours pour être accomplie.
 - Notez que l'IA peut se tromper ; vous devez donc toujours vérifier le résultat et l'ajuster si nécessaire. Vous pouvez aussi utiliser annulation/rétablissement pour revenir en arrière.
@@ -378,13 +385,13 @@ OpenRouter est une plateforme qui fournit un accès unifié à un large éventai
 5. Saisissez le nom du modèle choisi dans **Fournisseur LLM (compatible OpenAI) → Model**.
 6. Saisissez l'URL de base `https://openrouter.ai/api/v1` dans **Fournisseur LLM (compatible OpenAI) → Base URL**.
 
-Vous pouvez également consulter la [page des modèles OpenRouter](https://openrouter.ai/models) pour découvrir les modèles gratuits actuellement disponibles. Leur disponibilité évolue ; K.G.Studio ne recommande pas de modèles gratuits spécifiques pour l’édition musicale.
+Vous pouvez également consulter la [page des modèles OpenRouter](https://openrouter.ai/models) pour découvrir les modèles gratuits actuellement disponibles. Leur disponibilité évolue ; KGStudio ne recommande pas de modèles gratuits spécifiques pour l’édition musicale.
 
 ### À propos de l'agent et des fournisseurs LLM
 
-Pour des raisons de sécurité, lorsque vous utilisez K.G.Studio depuis un hôte non local, les clés API ne sont pas persistées dans IndexedDB par défaut ; vous devrez donc saisir votre clé API à chaque démarrage de K.G.Studio. Pour activer la persistance sur des hôtes non locaux, activez « Persist API Keys on Non-Localhost » dans les paramètres (non recommandé pour les environnements partagés ou de production).
+Pour des raisons de sécurité, lorsque vous utilisez KGStudio depuis un hôte non local, les clés API ne sont pas persistées dans IndexedDB par défaut ; vous devrez donc saisir votre clé API à chaque démarrage de KGStudio. Pour activer la persistance sur des hôtes non locaux, activez « Persist API Keys on Non-Localhost » dans les paramètres (non recommandé pour les environnements partagés ou de production).
 
-K.G.Studio ne fournit ni n'héberge aucun des modèles listés ci-dessus et n'est affilié à aucun fournisseur de modèles. Toutes les données sont stockées localement sur votre appareil ; K.G.Studio ne collecte ni ne transmet vos données. Vous êtes seul responsable de toute donnée que vous fournissez à des fournisseurs de modèles tiers.
+KGStudio ne fournit ni n'héberge aucun des modèles listés ci-dessus et n'est affilié à aucun fournisseur de modèles. Toutes les données sont stockées localement sur votre appareil ; KGStudio ne collecte ni ne transmet vos données. Vous êtes seul responsable de toute donnée que vous fournissez à des fournisseurs de modèles tiers.
 
 ## Outils musicaux IA
 
@@ -394,13 +401,13 @@ Le panneau **Outils musicaux IA** réunit les instruments IA et l’extraction d
 
 **Composez les notes. Écoutez l’interprétation.**
 
-Donnez une nouvelle expressivité à vos arrangements. Les **Instruments IA** de K.G.Studio, propulsés par **[InstVELA (M01Preview)](https://huggingface.co/KGAudioLab/InstVELA-models-onnx)**, transforment vos notes MIDI en sons de cordes avec des variations de hauteur et une dynamique évolutive générées, pour donner du mouvement et du caractère à vos lignes musicales.
+Donnez une nouvelle expressivité à vos arrangements. Les **Instruments IA** de KGStudio, propulsés par **[InstVELA (M01Preview)](https://huggingface.co/KGAudioLab/InstVELA-models-onnx)**, transforment vos notes MIDI en sons de cordes avec des variations de hauteur et une dynamique évolutive générées, pour donner du mouvement et du caractère à vos lignes musicales.
 
 Cette première version propose les **Cordes IA** : **violon, alto, violoncelle et contrebasse**, avec les articulations **soutenu, spiccato et pizzicato**. Écrivez vos notes dans le piano roll ou importez une partie MIDI, définissez l’articulation de chaque note, puis écoutez le résultat avec le reste de votre projet. Vos notes MIDI restent modifiables, tandis que le rendu automatique actualise les régions nouvelles ou modifiées lorsque vous les désélectionnez.
 
 Les modèles d’instruments fonctionnent **directement dans votre navigateur**, avec l’accélération WebGPU sur le matériel compatible. Les modèles sont téléchargés et mis en cache localement ; le rendu instrumental conserve vos données MIDI et l’audio généré sur votre appareil.
 
-Commencez par une mélodie lyrique, ajoutez une ligne de basse et construisez votre arrangement de cordes, partie par partie, dans K.G.Studio.
+Commencez par une mélodie lyrique, ajoutez une ligne de basse et construisez votre arrangement de cordes, partie par partie, dans KGStudio.
 
 > *M01Preview est une version préliminaire qui prend actuellement en charge les parties de cordes monophoniques. L’audio généré peut contenir des artefacts ou des passages qui manquent de naturel. Nous affinons activement les modèles pour améliorer la qualité sonore et l’expression musicale, et accueillons vos retours pour guider les améliorations à venir.*
 
@@ -468,7 +475,7 @@ Les priorités peuvent évoluer.
 
 ## Aide recherchée
 
-Nous cherchons des contributeurs pour rendre K.G.Studio encore meilleur ! Que vous soyez développeur, musicien ou designer, votre expertise peut faire une réelle différence.
+Nous cherchons des contributeurs pour rendre KGStudio encore meilleur ! Que vous soyez développeur, musicien ou designer, votre expertise peut faire une réelle différence.
 
 ### Comment vous pouvez aider
 
@@ -503,12 +510,12 @@ Aucune contribution n'est trop petite : du signalement de bugs à la proposition
 
 Consultez l’[État du projet](#état-du-projet) pour connaître nos priorités de développement et les limites liées au navigateur.
 
-K.G.Studio ne fournit ni n'héberge aucun modèle LLM et n'est affilié à aucun fournisseur de modèles. Toutes les données sont stockées localement sur votre appareil ; K.G.Studio ne collecte ni ne transmet vos données. Vous êtes seul responsable de toute donnée que vous fournissez à des fournisseurs de modèles tiers.
+KGStudio ne fournit ni n'héberge aucun modèle LLM et n'est affilié à aucun fournisseur de modèles. Toutes les données sont stockées localement sur votre appareil ; KGStudio ne collecte ni ne transmet vos données. Vous êtes seul responsable de toute donnée que vous fournissez à des fournisseurs de modèles tiers.
 
 ## Licence
 
 Ce projet est distribué sous Apache License, Version 2.0, avec des conditions supplémentaires (voir `LICENSE`) :
 - Aucune demande de brevet à partir de ce logiciel ou de ses ressources
-- Attribution requise en cas d'utilisation dans des produits publics/commerciaux (« Powered by K.G.Studio »)
+- Attribution requise en cas d'utilisation dans des produits publics/commerciaux (« Powered by KGStudio »)
 
 Les notices tierces (FluidR3_GM SoundFont, midi-js-soundfonts, VexFlow, Hopkins Media Services, prompt structure notes, Gemma 4 E4B, UVR-MDX-NET-Inst_HQ_3, MediaPipe, Meyda, web-audio-beat-detector, tonal, htdemucs_4s, onnxruntime-web, AIRE et demucs-web) sont incluses dans `LICENSE`.

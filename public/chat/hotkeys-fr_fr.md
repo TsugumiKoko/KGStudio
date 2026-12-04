@@ -1,6 +1,6 @@
 ## Raccourcis
 
-Ce guide récapitule les raccourcis clavier et les actions avec modificateurs actuellement disponibles dans K.G.Studio.
+Ce guide récapitule les raccourcis clavier et les actions avec modificateurs actuellement disponibles dans KGStudio.
 
 ### Création selon la plateforme
 

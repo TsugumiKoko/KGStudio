@@ -1,6 +1,6 @@
 ## Mode LLM local
 
-Bienvenue dans **l’assistant musical K.G.Studio** en mode LLM local.
+Bienvenue dans **l’assistant musical KGStudio** en mode LLM local.
 
 - Aucune API externe n’est nécessaire. Tout s’exécute directement dans votre navigateur, sans coût API supplémentaire.
 - Ce mode utilise **Gemma 4 E4B** via **LiteRT-LM** avec accélération **WebGPU**.

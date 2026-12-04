@@ -1,6 +1,6 @@
 ## Local LLM Mode
 
-Welcome to **K.G.Studio Musician Assistant** in local LLM mode.
+Welcome to **KGStudio Musician Assistant** in local LLM mode.
 
 - No external API calls are required. Everything runs directly in your browser, with no extra API cost.
 - This mode uses **Gemma 4 E4B** through **LiteRT-LM** with **WebGPU** acceleration.
