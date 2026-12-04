@@ -19,7 +19,7 @@
 
 ## 什么是 KGStudio？
 
-KGStudio by Valkgardr 是一款轻量、现代化的 DAW，完全运行于浏览器中，并以 **KGStudio 音乐创作助手** 为核心。它提供基于 Tone.js sampler 的真实乐器回放、钢琴卷帘编辑器、支持完整撤销/重做的音轨与区域管理、基于 OPFS（Origin Private File System）的项目持久化、可配置的设置面板，以及可执行工具的内置 AI 助手。
+**KGStudio by Valkgardr** 是一款轻量、现代化的 DAW，完全运行于浏览器中，以 **KGStudio 音乐创作助手** 和 **由 InstVELA 驱动的 AI 乐器** 为核心。您可以通过自然语言创作和编辑音乐，并将 MIDI 声部转化为富有表现力的弦乐演奏，在本地设备上完成渲染。它还提供逼真的采样乐器回放、钢琴卷帘编辑器、支持完整撤销/重做的音轨与区域管理、本地项目存储以及可配置的设置。
 
 **KGStudio 音乐创作助手** 帮助您通过自然语言创作旋律、构建和弦进行，以及编辑音轨和 MIDI 音符。您可以接入外部 LLM API，或使用内置的 **Gemma 4 E4B** 作为后备方案，借助 WebGPU 加速完全在浏览器中运行，无需 API Key。
 

@@ -19,7 +19,7 @@
 
 ## Qu'est-ce que KGStudio ?
 
-KGStudio by Valkgardr est une DAW légère et moderne qui fonctionne entièrement dans le navigateur, avec **KGStudio Musician Assistant** en son cœur. Il propose une lecture réaliste des instruments via les samplers Tone.js, un éditeur piano roll, une gestion des pistes et des régions avec annulation/rétablissement complets, la persistance des projets dans OPFS (Origin Private File System), un panneau de configuration personnalisable, et un assistant IA intégré avec exécution d'outils.
+**KGStudio by Valkgardr** est une DAW légère et moderne qui fonctionne entièrement dans le navigateur, avec **KGStudio Musician Assistant** et des **instruments IA propulsés par InstVELA** au cœur de l’expérience. Créez et modifiez votre musique en langage naturel, et transformez vos parties MIDI en interprétations expressives d’instruments à cordes, rendues localement sur votre appareil. Elle propose également une lecture réaliste par échantillonnage, un éditeur piano roll, une gestion des pistes et des régions avec annulation/rétablissement complets, le stockage local des projets et des réglages personnalisables.
 
 **KGStudio Musician Assistant** vous aide à composer des mélodies, construire des progressions d’accords et éditer des pistes et des notes MIDI en langage naturel. Connectez des API LLM externes, ou utilisez **Gemma 4 E4B** comme solution de repli intégrée, entièrement exécutée dans votre navigateur avec l’accélération WebGPU, sans clé API.
 
