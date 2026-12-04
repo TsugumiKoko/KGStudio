@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import type {} from './eqAudioHarness';
 
 test('real Tone EQ renders shelves, bell Q, bypass, duplicates, and live edits', async ({ page }) => {
-  await page.goto('/kgstudio/eq-audio-test.html');
+  await page.goto('/kgstudio/src/test/browser/eq-audio-test.html');
   await page.waitForFunction(() => typeof window.renderEQFixture === 'function');
   for (const options of [
     { band: 0, gain: 9, frequency: 50 },
@@ -24,7 +24,7 @@ test('real Tone EQ renders shelves, bell Q, bypass, duplicates, and live edits',
 });
 
 test('project WAV bounce includes the saved track EQ', async ({ page }) => {
-  await page.goto('/kgstudio/eq-audio-test.html');
+  await page.goto('/kgstudio/src/test/browser/eq-audio-test.html');
   await page.waitForFunction(() => typeof window.renderEQProjectFixture === 'function');
   for (const type of ['audio', 'midi'] as const) {
     const gainDb = await page.evaluate(type => window.renderEQProjectFixture(type), type);
@@ -33,7 +33,7 @@ test('project WAV bounce includes the saved track EQ', async ({ page }) => {
 });
 
 test('live EQ spectrum survives FX reordering and closes on removal', async ({ page }) => {
-  await page.goto('/kgstudio/eq-audio-test.html');
+  await page.goto('/kgstudio/src/test/browser/eq-audio-test.html');
   await page.waitForFunction(() => typeof window.checkLiveEQSpectrum === 'function');
   const result = await page.evaluate(() => window.checkLiveEQSpectrum());
   expect(Math.abs(result.peakHz - 1000)).toBeLessThan(25);

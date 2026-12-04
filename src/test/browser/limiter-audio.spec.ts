@@ -3,7 +3,7 @@ import type {} from './limiterAudioHarness';
 import type {} from './eqAudioHarness';
 
 test('track limiter matches Tone.Limiter including gain, threshold, bypass, duplicates and live enable', async ({ page }) => {
-  await page.goto('/kgstudio/limiter-audio-test.html');
+  await page.goto('/kgstudio/src/test/browser/limiter-audio-test.html');
   await page.waitForFunction(() => typeof window.renderLimiterFixture === 'function');
   for (const options of [
     { inputGainDb: 0, thresholdDb: -18 },
@@ -24,7 +24,7 @@ test('track limiter matches Tone.Limiter including gain, threshold, bypass, dupl
 });
 
 test('EQ and limiter processing follows card order', async ({ page }) => {
-  await page.goto('/kgstudio/limiter-audio-test.html');
+  await page.goto('/kgstudio/src/test/browser/limiter-audio-test.html');
   await page.waitForFunction(() => typeof window.renderLimiterFixture === 'function');
   const before = await page.evaluate(() => window.renderLimiterFixture({ inputGainDb: 0, thresholdDb: -18, eqOrder: 'before' }));
   const after = await page.evaluate(() => window.renderLimiterFixture({ inputGainDb: 0, thresholdDb: -18, eqOrder: 'after' }));
@@ -37,7 +37,7 @@ test('EQ and limiter processing follows card order', async ({ page }) => {
 
 
 test('MIDI and audio project exports include saved limiter controls', async ({ page }) => {
-  await page.goto('/kgstudio/limiter-audio-test.html');
+  await page.goto('/kgstudio/src/test/browser/limiter-audio-test.html');
   await page.waitForFunction(() => typeof window.renderLimiterProjectFixture === 'function');
   const reference = await page.evaluate(() => window.renderLimiterFixture({ inputGainDb: 6, thresholdDb: -18, sampleRate: 44100 }, true));
   for (const type of ['audio', 'midi'] as const) {
@@ -47,7 +47,7 @@ test('MIDI and audio project exports include saved limiter controls', async ({ p
 });
 
 test('limiter history continuously captures stereo transients and reports reduction', async ({ page }) => {
-  await page.goto('/kgstudio/limiter-audio-test.html');
+  await page.goto('/kgstudio/src/test/browser/limiter-audio-test.html');
   await page.waitForFunction(() => typeof window.checkLimiterHistory === 'function');
   const result = await page.evaluate(() => window.checkLimiterHistory());
   expect(result.peaks).toHaveLength(5);
@@ -58,7 +58,7 @@ test('limiter history continuously captures stereo transients and reports reduct
 });
 
 test('limiter card draws white history behind the interactive threshold', async ({ page }) => {
-  await page.goto('/kgstudio/limiter-audio-test.html');
+  await page.goto('/kgstudio/src/test/browser/limiter-audio-test.html');
   await page.waitForFunction(() => typeof window.mountLimiterHistoryPreview === 'function');
   await page.evaluate(() => window.mountLimiterHistoryPreview());
   const history = page.locator('.limiter-history path');

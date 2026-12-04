@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('detects 125 BPM from the real mp3 fixture in a real browser', async ({ page }) => {
-  await page.goto('/kgstudio/tempo-detection-test.html');
+  await page.goto('/kgstudio/src/test/browser/tempo-detection-test.html');
 
   await page.waitForFunction(() => {
     const testWindow = window as Window & {
