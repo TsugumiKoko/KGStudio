@@ -4,7 +4,7 @@
   <img src="./public/logo.png" alt="KGStudio Logo" width="160" />
 </div>
 
-<h1>
+<h1 align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/kgstudio-by-valkgardr-dark.svg">
     <img src="./docs/assets/kgstudio-by-valkgardr-light.svg" alt="KGStudio by Valkgardr" width="440" height="56">
@@ -42,6 +42,7 @@
   - **亲手塑造音乐表现** — 在钢琴卷帘中为每个音符设置长弓、跳弓或拨弦演奏法。MIDI 导入支持对应的演奏法切换键；取消选择新建或编辑过的片段时，自动渲染会更新音频。
   - **在您的设备上渲染** — 下载并在本地缓存模型，直接在浏览器中完成渲染；在支持的硬件上使用 WebGPU 加速，必要时回退至 CPU。
   - **预览版本，欢迎反馈** — M01Preview 支持单声部弦乐。我们正在微调模型，以提升音质和音乐表现力，欢迎反馈音频瑕疵或不够自然的演奏片段。
+  - **Updated on 2026.12.03** — K.G.Studio 现已更名为 **KGStudio by Valkgardr**，GitHub 仓库已从 **KGAudioLab** 转移至 **Valkgardr**（两个组织均归项目创作者所有）。
 
 <div align="center">
   <img src="./docs/KGStudio-InstVELA-Demo-20261117.gif" alt="KGStudio AI 乐器与 InstVELA 演示动画" width="640" />
