@@ -4,7 +4,7 @@
   <img src="./public/logo.png" alt="KGStudio Logo" width="160" />
 </div>
 
-<h1>
+<h1 align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/kgstudio-by-valkgardr-dark.svg">
     <img src="./docs/assets/kgstudio-by-valkgardr-light.svg" alt="KGStudio by Valkgardr" width="440" height="56">
@@ -42,6 +42,7 @@ Ces outils fonctionnent entièrement dans votre navigateur avec **l’accéléra
   - **L’expression entre vos mains** — réglez les articulations soutenu, spiccato et pizzicato pour chaque note dans le piano roll. L’import MIDI reconnaît les touches d’articulation prises en charge, et le rendu automatique actualise les régions nouvelles ou modifiées lorsque vous les désélectionnez.
   - **Le rendu sur votre appareil** — téléchargez les modèles et conservez-les dans le cache local, puis effectuez le rendu dans votre navigateur avec l’accélération WebGPU sur le matériel compatible et un repli sur le CPU si nécessaire.
   - **Version préliminaire, retours bienvenus** — M01Preview prend en charge les parties de cordes monophoniques. Nous affinons les modèles pour améliorer la qualité sonore et l’expression musicale, et accueillons vos retours sur les artefacts ou les passages qui manquent de naturel.
+  - **Updated on 2026.12.03** — K.G.Studio devient **KGStudio by Valkgardr**, et le dépôt GitHub a été transféré de **KGAudioLab** à **Valkgardr** (les deux organisations appartiennent à la personne qui a créé le projet).
 
 <div align="center">
   <img src="./docs/KGStudio-InstVELA-Demo-20261117.gif" alt="Démonstration des instruments IA de KGStudio avec InstVELA" width="640" />

@@ -4,7 +4,7 @@ English | [Français](./README-fr.md) | [简体中文](./README-zh_cn.md) | [繁
   <img src="./public/logo.png" alt="KGStudio Logo" width="160" />
 </div>
 
-<h1>
+<h1 align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/kgstudio-by-valkgardr-dark.svg">
     <img src="./docs/assets/kgstudio-by-valkgardr-light.svg" alt="KGStudio by Valkgardr" width="440" height="56">
@@ -42,6 +42,7 @@ These tools run entirely inside your browser with **WebGPU acceleration** on sup
   - **Expression in your hands** — set sustain, spiccato, and pizzicato per note in the piano roll. MIDI import recognizes the supported keyswitches, and Auto-render updates new or edited regions when you deselect them.
   - **Rendering on your device** — download and cache the models locally, then render directly in your browser with WebGPU acceleration on supported hardware and CPU fallback when needed.
   - **Preview release, open to feedback** — M01Preview supports monophonic string parts. We are fine-tuning the models to improve sound quality and musical expression, and welcome feedback on artifacts or passages that sound less natural.
+  - **Updated on 2026.12.03** — K.G.Studio has been rebranded as **KGStudio by Valkgardr**, and the GitHub repository has been transferred from **KGAudioLab** to **Valkgardr** (both organizations are owned by the project’s creator).
 
 <div align="center">
   <img src="./docs/KGStudio-InstVELA-Demo-20261117.gif" alt="KGStudio AI Instruments demo powered by InstVELA" width="640" />
