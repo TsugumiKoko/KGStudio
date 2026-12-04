@@ -4,7 +4,7 @@ import type {} from './compressorAudioHarness';
 const defaults = { gainDb: 0, thresholdDb: -20, ratio: 4, attackMs: 10, releaseMs: 100 };
 
 test('compressor matches native Tone processing, controls, bypass, and live edits', async ({ page }) => {
-  await page.goto('/kgstudio/compressor-audio-test.html');
+  await page.goto('/kgstudio/src/test/browser/compressor-audio-test.html');
   await page.waitForFunction(() => typeof window.renderCompressorFixture === 'function');
   for (const overrides of [
     {}, { gainDb: 12 }, { gainDb: -24, thresholdDb: 0, ratio: 1 },
@@ -23,7 +23,7 @@ test('compressor matches native Tone processing, controls, bypass, and live edit
 });
 
 test('compressor respects its order relative to EQ', async ({ page }) => {
-  await page.goto('/kgstudio/compressor-audio-test.html');
+  await page.goto('/kgstudio/src/test/browser/compressor-audio-test.html');
   await page.waitForFunction(() => typeof window.renderCompressorFixture === 'function');
   for (const eqOrder of ['before', 'after'] as const) {
     const options = { ...defaults, eqOrder };
@@ -34,7 +34,7 @@ test('compressor respects its order relative to EQ', async ({ page }) => {
 });
 
 test('MIDI and audio exports include compressor and output gain', async ({ page }) => {
-  await page.goto('/kgstudio/compressor-audio-test.html');
+  await page.goto('/kgstudio/src/test/browser/compressor-audio-test.html');
   await page.waitForFunction(() => typeof window.renderCompressorProjectFixture === 'function');
   const reference = await page.evaluate(options => window.renderCompressorFixture(options, true),
     { ...defaults, thresholdDb: -18, gainDb: 6, sampleRate: 44100 });
@@ -46,7 +46,7 @@ test('MIDI and audio exports include compressor and output gain', async ({ page 
 
 
 test('compressor history captures input before output gain and reports reduction', async ({ page }) => {
-  await page.goto('/kgstudio/compressor-audio-test.html');
+  await page.goto('/kgstudio/src/test/browser/compressor-audio-test.html');
   await page.waitForFunction(() => typeof window.checkCompressorHistory === 'function');
   const result = await page.evaluate(() => window.checkCompressorHistory());
   expect(result.peaks).toHaveLength(5);
@@ -57,7 +57,7 @@ test('compressor history captures input before output gain and reports reduction
 });
 
 test('compressor draws input and reduction histories while keeping threshold interactive', async ({ page }) => {
-  await page.goto('/kgstudio/compressor-audio-test.html');
+  await page.goto('/kgstudio/src/test/browser/compressor-audio-test.html');
   await page.waitForFunction(() => typeof window.mountCompressorHistoryPreview === 'function');
   await page.evaluate(() => window.mountCompressorHistoryPreview());
   const input = page.locator('.compressor-history path').first();

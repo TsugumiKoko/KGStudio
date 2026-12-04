@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import type {} from './reverbAudioHarness';
 
 async function open(page: import('@playwright/test').Page) {
-  await page.goto('/kgstudio/reverb-audio-test.html');
+  await page.goto('/kgstudio/src/test/browser/reverb-audio-test.html');
   await page.waitForFunction(() => typeof window.renderReverbFixture === 'function');
 }
 
