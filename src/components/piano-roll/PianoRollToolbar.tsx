@@ -1,8 +1,8 @@
 import React from 'react';
-import '../common/ProcessingWave.css';
 import { FaMousePointer, FaPencilAlt } from 'react-icons/fa';
 import { TbArrowBarToUp } from 'react-icons/tb';
 import { ColorPalettePopup, KGDropdown } from '../common';
+import AiSparkle from '../common/AiSparkle';
 import { KGPianoRollState } from '../../core/state/KGPianoRollState';
 import { KGCore } from '../../core/KGCore';
 import {
@@ -462,13 +462,13 @@ const PianoRollToolbar: React.FC<PianoRollToolbarProps> = ({
                 )}
                 {onStemExtraction && (
                   <div className="quant-option" onClick={() => { setShowRegionColorPalette(false); setShowMoreMenu(false); onStemExtraction(); }}>
-                    <span className="processing-wave">{t('kgone.separator.menuItem')}</span>
+                    <AiSparkle />{t('kgone.separator.menuItem')}
                   </div>
                 )}
                 {/* Humanize is temporarily hidden. Keep this entry for re-enabling.
                 {onHumanize && (
                   <div className="quant-option" onClick={() => { setShowRegionColorPalette(false); setShowMoreMenu(false); onHumanize(); }}>
-                    <span className="processing-wave">{t('aire.menuItem')}</span>
+                    <AiSparkle />{t('aire.menuItem')}
                   </div>
                 )}
                 */}

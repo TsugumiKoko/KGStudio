@@ -586,8 +586,9 @@ describe('PianoRollToolbar', () => {
     renderWithLocale(<PianoRollToolbar {...baseProps} mode={mode} onRegionColorSelect={vi.fn()} onStemExtraction={open} />);
     fireEvent.click(screen.getByRole('button', { name: 'More options' }));
     const action = screen.getByText('Stem Extraction...');
-    expect(action).toHaveClass('processing-wave');
-    expect(action.parentElement?.previousElementSibling).toHaveTextContent('Region Color...');
+    expect(action).toHaveTextContent('✦ Stem Extraction...');
+    expect(action.querySelector('.processing-wave')).toBeNull();
+    expect(action.previousElementSibling).toHaveTextContent('Region Color...');
     fireEvent.click(action);
     expect(open).toHaveBeenCalledOnce();
     expect(screen.queryByText('Stem Extraction...')).toBeNull();
