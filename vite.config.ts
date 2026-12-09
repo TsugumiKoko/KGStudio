@@ -2,6 +2,8 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { instrumentImagesPlugin } from './build/instrumentImagesPlugin';
 import { fxDefaultsConfigPlugin } from './build/fxDefaultsConfigPlugin';
+import { geminiProxyPlugin } from './build/geminiProxyPlugin';
+import { tokenLinkProxyPlugin } from './build/tokenLinkProxyPlugin';
 import { localMcpPlugin } from './build/mcpPlugin';
 import { HF_CREDENTIAL_FILE, huggingFaceModelPlugin } from './build/huggingFaceModelPlugin';
 import { readFileSync } from 'node:fs';
@@ -15,7 +17,7 @@ const version = packageJson.version;
 
 // https://vite.dev/config/
 export default defineConfig(({ mode, command }) => ({
-  plugins: [react(), fxDefaultsConfigPlugin(), instrumentImagesPlugin(), huggingFaceModelPlugin(), ...(mode === 'mcp' && command === 'serve' ? [localMcpPlugin()] : [])],
+  plugins: [react(), fxDefaultsConfigPlugin(), instrumentImagesPlugin(), huggingFaceModelPlugin(), geminiProxyPlugin(), tokenLinkProxyPlugin(), ...(mode === 'mcp' && command === 'serve' ? [localMcpPlugin()] : [])],
   base: '/kgstudio/',
   define: {
     __APP_VERSION__: JSON.stringify(version),

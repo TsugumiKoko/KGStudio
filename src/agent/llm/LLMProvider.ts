@@ -44,6 +44,27 @@ function extractErrorDetails(error: unknown): { code?: string; message?: string 
 }
 
 /**
+ * TokenLink does not allow browser origins. Keep the configured URL in settings,
+ * and send those requests through the local dev/preview proxy.
+ */
+export function resolveCompatibleBaseURL(baseURL: string | undefined): string | undefined {
+  const normalized = baseURL?.replace(/\/chat\/completions\/?$/, '') || undefined;
+  if (!normalized || typeof window === 'undefined') return normalized;
+
+  let parsed: URL;
+  try {
+    parsed = new URL(normalized);
+  } catch {
+    return normalized;
+  }
+  if (parsed.hostname !== 'tokenlink.woa.com') return normalized;
+
+  const base = import.meta.env.BASE_URL || '/';
+  const prefix = base.endsWith('/') ? base : `${base}/`;
+  return new URL(`${prefix}api/tokenlink/v1`, window.location.origin).href.replace(/\/$/, '');
+}
+
+/**
  * OpenAI-compatible provider implementation.
  * Works with OpenAI and OpenAI-compatible APIs (OpenRouter, Ollama, vLLM, etc.)
  */
@@ -53,7 +74,7 @@ export class OpenAICompatibleLLMProvider implements LLMProvider {
   private thinkingLevel?: string;
 
   constructor(apiKey: string, model: string, baseURL?: string, thinkingLevel?: string) {
-    const normalizedBaseURL = baseURL?.replace(/\/chat\/completions\/?$/, '') || undefined;
+    const normalizedBaseURL = resolveCompatibleBaseURL(baseURL);
 
     this.client = new OpenAI({
       apiKey,

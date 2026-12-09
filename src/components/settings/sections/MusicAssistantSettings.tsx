@@ -248,7 +248,8 @@ const MusicAssistantSettings: React.FC = () => {
   const isAgentModeOverriddenByLocalProvider = isAgentModeForcedByProvider(llmProvider);
   const effectiveAgentMode = getEffectiveAgentMode(configManager);
 
-  // NOTE: Gemini and Claude are not supported yet due to CORS issues.
+  // Claude stays disabled: its API does not allow this browser origin.
+  // Gemini is proxied by the local dev/preview server.
   return (
     <div className="settings-section">
       <div className="settings-section-header">
@@ -269,8 +270,8 @@ const MusicAssistantSettings: React.FC = () => {
               onChange={(e) => handleLlmProviderChange(e.target.value)}
             >
               <option value={LOCAL_LLM_PROVIDER_KEY}>{t('settings.general.llmProvider.local')}</option>
-              {/* <option value="gemini">Gemini</option>
-              <option value="claude">Claude</option> */}
+              <option value="gemini">{t('settings.general.llmProvider.gemini')}</option>
+              {/* <option value="claude">Claude</option> */}
               <option value="openai_compatible">{t('settings.general.llmProvider.openaiCompatible')}</option>
             </select>
           </div>
@@ -453,37 +454,40 @@ const MusicAssistantSettings: React.FC = () => {
           </div>
         )}
 
-        {/* <div className="settings-group">
-          <h4>Gemini</h4>
-          
-          <div className="settings-item">
-            <label className="settings-label">
-              Key
-            </label>
-            <input 
-              type="password" 
-              className="settings-input"
-              placeholder="Enter your Gemini API key"
-              value={geminiKey}
-              onChange={(e) => handleGeminiKeyChange(e.target.value)}
-            />
+        {llmProvider === 'gemini' && (
+          <div className="settings-group">
+            <h4>{t('settings.general.gemini.section')}</h4>
+            <div className="settings-help settings-help-intro">
+              {t('settings.general.gemini.help')}
+            </div>
+            <div className="settings-item">
+              <label className="settings-label">
+                {t('settings.general.openai.key')}
+              </label>
+              <input
+                type="password"
+                className="settings-input"
+                placeholder={t('settings.general.gemini.keyPlaceholder')}
+                value={geminiKey}
+                onChange={(e) => handleGeminiKeyChange(e.target.value)}
+              />
+            </div>
+            <div className="settings-item">
+              <label className="settings-label">
+                {t('settings.general.openai.model')}
+              </label>
+              <input
+                type="text"
+                className="settings-input"
+                placeholder={t('settings.general.gemini.modelPlaceholder')}
+                value={geminiModel}
+                onChange={(e) => handleGeminiModelChange(e.target.value)}
+              />
+            </div>
           </div>
-          
-          <div className="settings-item">
-            <label className="settings-label">
-              Model
-            </label>
-            <input 
-              type="text" 
-              className="settings-input"
-              placeholder="e.g. gemini-2.5-flash"
-              value={geminiModel}
-              onChange={(e) => handleGeminiModelChange(e.target.value)}
-            />
-          </div>
-        </div>
+        )}
 
-        <div className="settings-group">
+        {/* <div className="settings-group">
           <h4>Claude</h4>
           
           <div className="settings-item">

@@ -435,10 +435,10 @@ describe('MusicAssistantSettings', () => {
       expect(configManagerMock.set).not.toHaveBeenCalled();
     });
 
-    it('offers only the two supported modes and removes legacy sections and Flex', () => {
+    it('offers the supported modes and removes legacy sections and Flex', () => {
       renderSettings();
       const mode = screen.getAllByRole('combobox')[0] as HTMLSelectElement;
-      expect(Array.from(mode.options).map(option => option.value)).toEqual(['local_browser', 'openai_compatible']);
+      expect(Array.from(mode.options).map(option => option.value)).toEqual(['local_browser', 'gemini', 'openai_compatible']);
       expect(screen.queryByRole('heading', { name: 'OpenAI' })).toBeNull();
       expect(screen.queryByRole('heading', { name: 'Anthropic Claude (via OpenRouter)' })).toBeNull();
       expect(screen.queryByText('Flex Mode')).toBeNull();

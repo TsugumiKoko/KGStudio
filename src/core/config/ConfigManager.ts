@@ -245,7 +245,7 @@ export class ConfigManager {
           },
           gemini: {
             api_key: '',
-            model: 'gemini-2.5-flash'
+            model: 'gemini-4-hydrogen'
           },
           claude: {
             api_key: '',

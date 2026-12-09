@@ -28,6 +28,7 @@
   },
   "dependencies": {
     "@breezystack/lamejs": "^1.2.7",
+    "@google/genai": "^3.8.0",
     "class-transformer": "^0.5.1",
     "demucs-web": "^1.0.2",
     "fft.js": "^4.0.4",
@@ -80,5 +81,9 @@
     "vite": "^7.0.0",
     "vitest": "^3.2.4",
     "ws": "^8.22.0"
+  },
+  "allowScripts": {
+    "esbuild@0.25.5": true,
+    "protobufjs@7.5.7": true
   }
 }

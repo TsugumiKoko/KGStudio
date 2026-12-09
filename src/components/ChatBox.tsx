@@ -5,6 +5,7 @@ import { FaPlus, FaDownload, FaForward, FaHistory, FaTrash } from 'react-icons/f
 import { UserMessage, AssistantMessage } from './chat';
 import { AgentCore } from '../agent/core/AgentCore';
 import { summarizeTodoCounts } from '../agent/core/todo';
+import { GeminiInteractionsLLMProvider } from '../agent/llm/GeminiInteractionsLLMProvider';
 import { OpenAICompatibleLLMProvider, type LLMProvider } from '../agent/llm/LLMProvider';
 import { LocalBrowserLLMProvider } from '../agent/llm/LocalBrowserLLMProvider';
 import { ConfigManager } from '../core/config/ConfigManager';
@@ -129,6 +130,11 @@ const createLLMProviderFromConfig = (): LLMProvider => {
   switch (providerType) {
     case LOCAL_LLM_PROVIDER_KEY:
       return new LocalBrowserLLMProvider();
+    case 'gemini':
+      return new GeminiInteractionsLLMProvider(
+        configManager.get('general.gemini.api_key') as string,
+        configManager.get('general.gemini.model') as string,
+      );
     case 'openai':
       apiKey = configManager.get('general.openai.api_key') as string;
       model = configManager.get('general.openai.model') as string;
@@ -465,6 +471,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({ isVisible }) => {
           changedKeys.includes('general.llm_provider') ||
           changedKeys.includes('general.local_browser.context_length') ||
           changedKeys.some(k => k.startsWith('general.openai.')) ||
+          changedKeys.some(k => k.startsWith('general.gemini.')) ||
           changedKeys.some(k => k.startsWith('general.claude_openrouter.')) ||
           changedKeys.some(k => k.startsWith('general.openai_compatible.'))
         ) {

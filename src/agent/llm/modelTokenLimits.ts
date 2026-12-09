@@ -36,6 +36,7 @@ const MODEL_TOKEN_LIMITS: Record<string, ModelTokenLimits> = {
 
   // Gemini official model docs
   'gemini-2.5-flash': { contextWindow: 1_048_576, maxOutputTokens: 65_536 },
+  'gemini-4-hydrogen': { contextWindow: 1_048_576, maxOutputTokens: 65_536 },
 };
 
 export function getModelTokenLimits(model: string): ModelTokenLimits | undefined {

@@ -4,7 +4,7 @@ const { openaiMock, createMock } = vi.hoisted(() => ({
   openaiMock: vi.fn(),
 }));
 vi.mock('openai', () => ({ default: openaiMock }));
-import { OpenAICompatibleLLMProvider } from './LLMProvider';
+import { OpenAICompatibleLLMProvider, resolveCompatibleBaseURL } from './LLMProvider';
 
 describe('OpenAICompatibleLLMProvider connection configuration', () => {
   beforeEach(() => {
@@ -26,6 +26,13 @@ describe('OpenAICompatibleLLMProvider connection configuration', () => {
     const tools = [{ type: 'function' as const, function: { name: 'test', description: 'Test', parameters: { type: 'object' as const, properties: {} } } }];
     for await (const chunk of provider.generateStream([], undefined, tools)) void chunk;
     expect(createMock).toHaveBeenCalledWith(expect.objectContaining({ reasoning_effort: level, tools, tool_choice: 'auto', stream: true }));
+  });
+
+  it('sends TokenLink through the local proxy', () => {
+    const baseURL = resolveCompatibleBaseURL('https://tokenlink.woa.com/openapi/v1');
+    new OpenAICompatibleLLMProvider('sk-test', 'hy4', 'https://tokenlink.woa.com/openapi/v1/chat/completions');
+    expect(baseURL).toBe(`${window.location.origin}/api/tokenlink/v1`);
+    expect(openaiMock).toHaveBeenCalledExactlyOnceWith({ apiKey: 'sk-test', baseURL, dangerouslyAllowBrowser: true });
   });
 
   it.each([undefined, '', '   '])('omits reasoning effort for %s', async level => {
