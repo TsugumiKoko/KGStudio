@@ -43,7 +43,12 @@ import { showAlert } from '../util/dialogUtil';
 import { translate } from '../i18n/translate';
 import { RESERVED_PROJECT_NAME } from '../util/projectNameUtil';
 import { InstVelaRegionError } from '../util/instvela/renderer';
-import { ADAPTIVE_PREVIEW_STAGES, type AdaptivePreviewStage } from '../constants/stemConstants';
+import {
+  ADAPTIVE_PREVIEW_STAGES,
+  collectProjectStemGroups,
+  resolveStageForActiveGroups,
+  type AdaptivePreviewStage,
+} from '../constants/stemConstants';
 
 export type MusicGeneratorTab = 'separator' | 'aiStrings' | 'humanize';
 
@@ -253,8 +258,14 @@ interface ProjectState {
 
   // Adaptive stem preview state (non-destructive live layering)
   adaptivePreviewStage: AdaptivePreviewStage;
+  adaptivePreviewActiveGroups: string[] | null;
+  adaptivePreviewGroupGains: Record<string, number>;
   adaptivePreviewFadeSec: number;
-  setAdaptivePreviewStage: (stage: AdaptivePreviewStage) => void;
+  setAdaptivePreviewStage: (stage: Exclude<AdaptivePreviewStage, 'custom'>) => void;
+  toggleAdaptivePreviewGroup: (group: string) => void;
+  soloAdaptivePreviewGroup: (group: string) => void;
+  setAdaptivePreviewGroupGain: (group: string, gain: number) => void;
+  resetAdaptivePreview: () => void;
   setAdaptivePreviewFadeSec: (seconds: number) => void;
 
   // Cross-component scroll request state
@@ -713,12 +724,69 @@ export const useProjectStore = create<ProjectState>((set, get) => {
 
     // Initial adaptive stem preview state
     adaptivePreviewStage: 'all',
+    adaptivePreviewActiveGroups: null,
+    adaptivePreviewGroupGains: {},
     adaptivePreviewFadeSec: 0.25,
-    setAdaptivePreviewStage: (stage: AdaptivePreviewStage) => {
+    setAdaptivePreviewStage: (stage: Exclude<AdaptivePreviewStage, 'custom'>) => {
       const stageDef = ADAPTIVE_PREVIEW_STAGES.find(item => item.id === stage) ?? ADAPTIVE_PREVIEW_STAGES[0];
       const fadeSec = get().adaptivePreviewFadeSec;
-      KGAudioInterface.instance().setAdaptivePreviewGroups?.(stageDef.activeGroups, fadeSec);
-      set({ adaptivePreviewStage: stageDef.id });
+      const nextActive = stageDef.activeGroups ? [...stageDef.activeGroups] : null;
+      KGAudioInterface.instance().setAdaptivePreviewGroups?.(nextActive, fadeSec);
+      set({
+        adaptivePreviewStage: stageDef.id,
+        adaptivePreviewActiveGroups: nextActive,
+      });
+    },
+    toggleAdaptivePreviewGroup: (group: string) => {
+      const { tracks, adaptivePreviewActiveGroups, adaptivePreviewFadeSec } = get();
+      const allGroups = collectProjectStemGroups(tracks);
+      const nextSet = new Set<string>(adaptivePreviewActiveGroups ?? allGroups);
+      if (nextSet.has(group)) {
+        nextSet.delete(group);
+      } else {
+        nextSet.add(group);
+      }
+      const nextStage = resolveStageForActiveGroups(nextSet, allGroups);
+      const nextActive = nextStage === 'all' ? null : [...nextSet];
+      KGAudioInterface.instance().setAdaptivePreviewGroups?.(nextActive, adaptivePreviewFadeSec);
+      set({
+        adaptivePreviewStage: nextStage,
+        adaptivePreviewActiveGroups: nextActive,
+      });
+    },
+    soloAdaptivePreviewGroup: (group: string) => {
+      const { tracks, adaptivePreviewActiveGroups, adaptivePreviewFadeSec } = get();
+      const allGroups = collectProjectStemGroups(tracks);
+      const alreadySoloed = adaptivePreviewActiveGroups !== null
+        && adaptivePreviewActiveGroups.length === 1
+        && adaptivePreviewActiveGroups[0] === group;
+      if (alreadySoloed) {
+        KGAudioInterface.instance().setAdaptivePreviewGroups?.(null, adaptivePreviewFadeSec);
+        set({ adaptivePreviewStage: 'all', adaptivePreviewActiveGroups: null });
+        return;
+      }
+      const nextSet = new Set([group]);
+      const nextStage = resolveStageForActiveGroups(nextSet, allGroups);
+      const nextActive = nextStage === 'all' ? null : [group];
+      KGAudioInterface.instance().setAdaptivePreviewGroups?.(nextActive, adaptivePreviewFadeSec);
+      set({ adaptivePreviewStage: nextStage, adaptivePreviewActiveGroups: nextActive });
+    },
+    setAdaptivePreviewGroupGain: (group: string, gain: number) => {
+      const clamped = Math.max(0, Math.min(1, gain));
+      KGAudioInterface.instance().setAdaptivePreviewGroupGain?.(group, clamped, 0.05);
+      set(state => ({
+        adaptivePreviewGroupGains: { ...state.adaptivePreviewGroupGains, [group]: clamped },
+      }));
+    },
+    resetAdaptivePreview: () => {
+      const fadeSec = get().adaptivePreviewFadeSec;
+      KGAudioInterface.instance().setAdaptivePreviewGroups?.(null, fadeSec);
+      KGAudioInterface.instance().resetAdaptivePreviewGroupGains?.(fadeSec);
+      set({
+        adaptivePreviewStage: 'all',
+        adaptivePreviewActiveGroups: null,
+        adaptivePreviewGroupGains: {},
+      });
     },
     setAdaptivePreviewFadeSec: (seconds: number) => {
       set({ adaptivePreviewFadeSec: Math.max(0, Math.min(5, seconds)) });
@@ -1199,6 +1267,7 @@ export const useProjectStore = create<ProjectState>((set, get) => {
           audioInterface.setTrackSolo(trackId, track.getSolo());
         }
         audioInterface.setAdaptivePreviewGroups?.(null, 0);
+        audioInterface.resetAdaptivePreviewGroupGains?.(0);
 
         // Update CSS variables
         updateTimeSignatureCSS(timeSignature);
@@ -1256,6 +1325,8 @@ export const useProjectStore = create<ProjectState>((set, get) => {
           currentTime: formatCurrentTime(projectToLoad, restoredPlayheadTick),
           mainContentScrollRequest: restoredPlayheadTick,
           adaptivePreviewStage: 'all',
+          adaptivePreviewActiveGroups: null,
+          adaptivePreviewGroupGains: {},
         });
 
         // After loading a project, auto-select the first track and open Instrument Selection

@@ -1038,4 +1038,13 @@ export const frFrMessages: TranslationMessages = {
   'settings.templates.clear': 'Effacer',
   'settings.templates.presetApplied': '« {name} » chargé dans les instructions personnalisées.',
   'settings.templates.cleared': 'Instructions personnalisées effacées.',
+  'stemGroup.customPlaceholder': 'Nouveau groupe…',
+  'stemGroup.customAdd': 'Ajouter',
+  'stemPreview.stage.custom': 'Mix personnalisé',
+  'stemPreview.groupsLabel': 'Contrôles par groupe de stems',
+  'stemPreview.toggleGroup': 'Activer/couper le groupe {name}',
+  'stemPreview.soloGroup': 'Solo du groupe {name}',
+  'stemPreview.groupGain': 'Niveau d’aperçu {name}',
+  'stemPreview.reset': 'Réinitialiser',
+  'stemPreview.resetTooltip': 'Activer tous les groupes et remettre les gains à 100 %',
 };

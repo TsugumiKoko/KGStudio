@@ -120,6 +120,7 @@ export class KGAudioInterface {
   private masterMeterBufL: Float32Array<ArrayBuffer> | null = null;
   private masterMeterBufR: Float32Array<ArrayBuffer> | null = null;
   private activeStemPreviewGroups: Set<string> | null = null;
+  private stemPreviewGroupGains: Map<string, number> = new Map();
 
   // Audio capture for screen sharing
   private captureDestination: MediaStreamAudioDestinationNode | null = null;
@@ -1526,6 +1527,21 @@ export class KGAudioInterface {
     this.syncAdaptivePreviewGains(fadeSeconds);
   }
 
+  public setAdaptivePreviewGroupGain(group: string, gain: number, fadeSeconds = 0.05): void {
+    const clamped = Math.max(0, Math.min(1, gain));
+    if (Math.abs(clamped - 1) < 1e-4) {
+      this.stemPreviewGroupGains.delete(group);
+    } else {
+      this.stemPreviewGroupGains.set(group, clamped);
+    }
+    this.syncAdaptivePreviewGains(fadeSeconds);
+  }
+
+  public resetAdaptivePreviewGroupGains(fadeSeconds = 0.25): void {
+    this.stemPreviewGroupGains.clear();
+    this.syncAdaptivePreviewGains(fadeSeconds);
+  }
+
   public syncAdaptivePreviewGains(fadeSeconds = 0): void {
     const project = KGCore.instance().getCurrentProject();
     for (const track of project.getTracks()) {
@@ -1537,10 +1553,11 @@ export class KGAudioInterface {
   }
 
   private resolvePreviewGainForTrack(track: KGTrack): number {
-    if (!this.activeStemPreviewGroups) return 1;
     const stemGroup = track.getStemGroup();
     if (!stemGroup) return 1;
-    return this.activeStemPreviewGroups.has(stemGroup) ? 1 : 0;
+    const isEnabled = !this.activeStemPreviewGroups || this.activeStemPreviewGroups.has(stemGroup);
+    if (!isEnabled) return 0;
+    return this.stemPreviewGroupGains.get(stemGroup) ?? 1;
   }
 
   private setupMasterMeterTap(): void {

@@ -1156,4 +1156,13 @@ export const enUsMessages: TranslationMessages = {
   'settings.templates.clear': 'Clear',
   'settings.templates.presetApplied': 'Loaded "{name}" into Custom Instructions.',
   'settings.templates.cleared': 'Custom Instructions cleared.',
+  'stemGroup.customPlaceholder': 'New custom group…',
+  'stemGroup.customAdd': 'Add',
+  'stemPreview.stage.custom': 'Custom Mix',
+  'stemPreview.groupsLabel': 'Stem group controls',
+  'stemPreview.toggleGroup': 'Toggle {name} layer',
+  'stemPreview.soloGroup': 'Solo {name} layer',
+  'stemPreview.groupGain': '{name} preview level',
+  'stemPreview.reset': 'Reset',
+  'stemPreview.resetTooltip': 'Enable all groups and reset preview gains to 100%',
 };

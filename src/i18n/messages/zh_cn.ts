@@ -1154,4 +1154,13 @@ export const zhCnMessages: TranslationMessages = {
   'settings.templates.clear': '清空',
   'settings.templates.presetApplied': '已将「{name}」载入自定义指令。',
   'settings.templates.cleared': '已清空自定义指令。',
+  'stemGroup.customPlaceholder': '输入自定义分组名…',
+  'stemGroup.customAdd': '添加',
+  'stemPreview.stage.custom': '自由组合',
+  'stemPreview.groupsLabel': '分轨独立控制',
+  'stemPreview.toggleGroup': '开启/关闭 {name} 分组',
+  'stemPreview.soloGroup': '独奏 {name} 分组',
+  'stemPreview.groupGain': '{name} 试听音量',
+  'stemPreview.reset': '重置',
+  'stemPreview.resetTooltip': '恢复全部组开启并将试听音量重置为 100%',
 };

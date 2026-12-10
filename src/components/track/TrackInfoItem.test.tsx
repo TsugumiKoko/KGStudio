@@ -433,4 +433,50 @@ describe('TrackInfoItem mute and solo controls', () => {
     expect(view.container.querySelector('.instrument-image img')).toHaveAttribute('src', expect.stringContaining('cello.png'));
   });
 
+  it('flips the track settings menu upward when opened near the bottom of the viewport', () => {
+    const midiTrack = new KGMidiTrack('Bottom Track', 1);
+    storeState.tracks = [midiTrack] as unknown as KGAudioTrack[];
+
+    const originalInnerHeight = window.innerHeight;
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 600 });
+
+    try {
+      render(
+        <TrackInfoItem
+          track={midiTrack}
+          index={0}
+          isDragging={false}
+          isDragOver={false}
+          onTrackNameEdit={vi.fn()}
+          onDragStart={vi.fn()}
+          onDragOver={vi.fn()}
+          onDrop={vi.fn()}
+          onDragEnd={vi.fn()}
+        />
+      );
+
+      const moreBtn = screen.getByRole('button', { name: translate('track.controls.moreActions', undefined, 'zh_cn') });
+      const anchor = moreBtn.parentElement!;
+      vi.spyOn(anchor, 'getBoundingClientRect').mockReturnValue({
+        top: 540,
+        bottom: 568,
+        left: 200,
+        right: 228,
+        width: 28,
+        height: 28,
+        x: 200,
+        y: 540,
+        toJSON: () => ({}),
+      });
+
+      fireEvent.click(moreBtn);
+      const menu = document.querySelector('.track-settings-menu') as HTMLElement;
+      expect(menu).toBeTruthy();
+      const topValue = parseFloat(menu.style.top);
+      expect(topValue).toBeLessThan(540);
+      expect(topValue).toBeGreaterThanOrEqual(8);
+    } finally {
+      Object.defineProperty(window, 'innerHeight', { configurable: true, value: originalInnerHeight });
+    }
+  });
 });

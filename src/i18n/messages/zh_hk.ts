@@ -1154,4 +1154,13 @@ export const zhHkMessages: TranslationMessages = {
   'settings.templates.clear': '清空',
   'settings.templates.presetApplied': '已將「{name}」載入自訂指令。',
   'settings.templates.cleared': '已清空自訂指令。',
+  'stemGroup.customPlaceholder': '輸入自訂分組名…',
+  'stemGroup.customAdd': '新增',
+  'stemPreview.stage.custom': '自由組合',
+  'stemPreview.groupsLabel': '分軌獨立控制',
+  'stemPreview.toggleGroup': '開啟/關閉 {name} 分組',
+  'stemPreview.soloGroup': '獨奏 {name} 分組',
+  'stemPreview.groupGain': '{name} 試聽音量',
+  'stemPreview.reset': '重置',
+  'stemPreview.resetTooltip': '恢復全部分組開啟並將試聽音量重置為 100%',
 };

@@ -27,7 +27,12 @@ import TransposeSettingsPopup from '../TransposeSettingsPopup';
 import { UpdateMidiTrackTransposeCommand } from '../../core/commands';
 import DuplicateTrackDialog from './DuplicateTrackDialog';
 import TrackPanKnob from './TrackPanKnob';
-import { getStemGroupColor, RTS_STEM_GROUP_PRESETS } from '../../constants/stemConstants';
+import {
+  collectProjectStemGroups,
+  getStemGroupColor,
+  normalizeStemGroup,
+  RTS_STEM_GROUP_PRESETS,
+} from '../../constants/stemConstants';
 
 const UNITY_POS = 750;
 const SLIDER_MAX = 1000;
@@ -106,6 +111,7 @@ const TrackInfoItem: React.FC<TrackInfoItemProps> = ({
   const [showTrackColorPalette, setShowTrackColorPalette] = useState(false);
   const [showTransposePopup, setShowTransposePopup] = useState(false);
   const [showDuplicateTrackDialog, setShowDuplicateTrackDialog] = useState(false);
+  const [customStemInput, setCustomStemInput] = useState('');
   const settingsDropdownRef = useRef<HTMLDivElement>(null);
   const settingsMenuRef = useRef<HTMLDivElement>(null);
   const automationDropdownRef = useRef<HTMLDivElement>(null);
@@ -166,15 +172,36 @@ const TrackInfoItem: React.FC<TrackInfoItemProps> = ({
 
       const anchorRect = anchor.getBoundingClientRect();
       const viewportPadding = 8;
+      const gap = 2;
+      const menuWidth = menu.offsetWidth || 240;
+      const menuHeight = menu.offsetHeight || 280;
+      const maxAvailableHeight = Math.max(120, window.innerHeight - viewportPadding * 2);
+
       const left = Math.min(
         Math.max(viewportPadding, anchorRect.left),
-        Math.max(viewportPadding, window.innerWidth - menu.offsetWidth - viewportPadding),
+        Math.max(viewportPadding, window.innerWidth - menuWidth - viewportPadding),
       );
 
+      const spaceBelow = window.innerHeight - anchorRect.bottom - viewportPadding - gap;
+      const spaceAbove = anchorRect.top - viewportPadding - gap;
+
+      let top: number;
+      if (menuHeight <= spaceBelow) {
+        top = anchorRect.bottom + gap;
+      } else if (menuHeight <= spaceAbove || spaceAbove > spaceBelow) {
+        top = Math.max(viewportPadding, anchorRect.top - Math.min(menuHeight, maxAvailableHeight) - gap);
+      } else {
+        top = Math.max(viewportPadding, window.innerHeight - Math.min(menuHeight, maxAvailableHeight) - viewportPadding);
+      }
+
+      const needsScroll = menuHeight > maxAvailableHeight;
       setSettingsMenuStyle({
         position: 'fixed',
-        top: anchorRect.bottom + 2,
+        top,
         left,
+        marginTop: 0,
+        maxHeight: needsScroll ? maxAvailableHeight : undefined,
+        overflowY: needsScroll ? 'auto' : undefined,
         visibility: 'visible',
       });
     };
@@ -187,7 +214,7 @@ const TrackInfoItem: React.FC<TrackInfoItemProps> = ({
       window.removeEventListener('resize', updateSettingsMenuPosition);
       window.removeEventListener('scroll', updateSettingsMenuPosition, true);
     };
-  }, [showSettingsDropdown]);
+  }, [showSettingsDropdown, allTracks]);
 
   // Sync currentInstrument state with actual track instrument value
   const instrumentFromTrack = track instanceof KGMidiTrack ? track.getInstrument() : 'acoustic_grand_piano';
@@ -749,7 +776,55 @@ const TrackInfoItem: React.FC<TrackInfoItemProps> = ({
                         </button>
                       );
                     })}
+                    {collectProjectStemGroups(allTracks)
+                      .filter(group => !RTS_STEM_GROUP_PRESETS.some(p => p.id === group))
+                      .map(customGroup => {
+                        const active = track.getStemGroup() === customGroup;
+                        const color = getStemGroupColor(customGroup);
+                        return (
+                          <button
+                            key={customGroup}
+                            type="button"
+                            className={`track-settings-stem-pill${active ? ' active' : ''}`}
+                            style={active ? { borderColor: color, backgroundColor: `${color}44`, color: '#fff' } : { borderColor: `${color}88` }}
+                            onClick={() => {
+                              void updateTrackProperties(track.getId(), { stemGroup: customGroup });
+                              setShowSettingsDropdown(false);
+                            }}
+                          >
+                            {customGroup}
+                          </button>
+                        );
+                      })}
                   </div>
+                  <form
+                    className="track-settings-stem-custom-form"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const normalized = normalizeStemGroup(customStemInput);
+                      if (!normalized) return;
+                      void updateTrackProperties(track.getId(), { stemGroup: normalized });
+                      setCustomStemInput('');
+                      setShowSettingsDropdown(false);
+                    }}
+                  >
+                    <input
+                      type="text"
+                      className="track-settings-stem-input"
+                      value={customStemInput}
+                      placeholder={t('stemGroup.customPlaceholder')}
+                      aria-label={t('stemGroup.customPlaceholder')}
+                      onChange={(e) => setCustomStemInput(e.target.value)}
+                      onKeyDown={(e) => e.stopPropagation()}
+                    />
+                    <button
+                      type="submit"
+                      className="track-settings-stem-add-btn"
+                      disabled={!normalizeStemGroup(customStemInput)}
+                    >
+                      {t('stemGroup.customAdd')}
+                    </button>
+                  </form>
                 </div>
                 <button
                   type="button"
