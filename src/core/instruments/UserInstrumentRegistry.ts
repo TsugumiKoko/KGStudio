@@ -1,10 +1,12 @@
 import { FLUIDR3_INSTRUMENT_MAP } from '../../constants/generalMidiConstants';
 import { isValidProjectName } from '../../util/projectNameUtil';
+import { extractSampleLabel } from '../../util/samplePitchParser';
 
 export interface UserInstrumentSample {
   pitch: number;
   storedFileName: string;
   originalFileName: string;
+  label?: string;
 }
 
 export interface UserInstrumentDefinition {
@@ -16,6 +18,7 @@ export interface UserInstrumentDefinition {
   pitchRange: [number, number];
   percussion: boolean;
   fallbackInstrument: string;
+  description?: string;
   samples: Record<string, UserInstrumentSample>;
 }
 
@@ -87,7 +90,7 @@ export class UserInstrumentRegistry {
     return next;
   }
 
-  static async storeSample(id: string, pitch: number, file: File): Promise<UserInstrumentDefinition> {
+  static async storeSample(id: string, pitch: number, file: File, label?: string): Promise<UserInstrumentDefinition> {
     if (pitch < 0 || pitch > 127) throw new Error('Invalid pitch');
     if (!this.isSupportedAudioFile(file)) throw new Error('Only WAV and MP3 files are supported');
     const current = this.require(id);
@@ -99,7 +102,38 @@ export class UserInstrumentRegistry {
     await writable.close();
     const previous = current.samples[String(pitch)];
     if (previous && previous.storedFileName !== storedFileName) await dir.removeEntry(previous.storedFileName).catch(() => undefined);
-    const next = { ...current, samples: { ...current.samples, [String(pitch)]: { pitch, storedFileName, originalFileName: file.name } } };
+    const resolvedLabel = (label ?? extractSampleLabel(file.name)).trim() || undefined;
+    const next = {
+      ...current,
+      samples: {
+        ...current.samples,
+        [String(pitch)]: {
+          pitch,
+          storedFileName,
+          originalFileName: file.name,
+          ...(resolvedLabel ? { label: resolvedLabel } : {}),
+        },
+      },
+    };
+    this.definitions.set(id, next);
+    await this.persist();
+    return next;
+  }
+
+  static async updateSampleLabel(id: string, pitch: number, label: string): Promise<UserInstrumentDefinition> {
+    const current = this.require(id);
+    const sample = current.samples[String(pitch)];
+    if (!sample) return current;
+    const trimmed = label.trim();
+    const updatedSample: UserInstrumentSample = {
+      ...sample,
+      ...(trimmed ? { label: trimmed } : { label: undefined }),
+    };
+    if (!trimmed) delete updatedSample.label;
+    const next = {
+      ...current,
+      samples: { ...current.samples, [String(pitch)]: updatedSample },
+    };
     this.definitions.set(id, next);
     await this.persist();
     return next;

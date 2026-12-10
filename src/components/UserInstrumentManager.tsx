@@ -9,6 +9,7 @@ import { showAlert, showConfirm, showPrompt } from '../util/dialogUtil';
 import { KGCore } from '../core/KGCore';
 import { KGMidiTrack } from '../core/track/KGMidiTrack';
 import { KGProjectStorage } from '../core/io/KGProjectStorage';
+import { planBatchSampleImport } from '../util/samplePitchParser';
 import './UserInstrumentManager.css';
 import { useI18n } from '../i18n/useI18n';
 import { getInstrumentDisplayName, getInstrumentGroupLabel, type InstrumentGroupKey } from '../i18n/instruments';
@@ -23,6 +24,9 @@ export const UserInstrumentManager: React.FC<Props> = ({ onClose }) => {
   const [selectedId, setSelectedId] = useState(items[0]?.instrumentId ?? null);
   const [closing, setClosing] = useState(false);
   const [nameDraft, setNameDraft] = useState('');
+  const [descriptionDraft, setDescriptionDraft] = useState('');
+  const [batchStatus, setBatchStatus] = useState<string | null>(null);
+  const [isBatchImporting, setIsBatchImporting] = useState(false);
   const [previewingPitch, setPreviewingPitch] = useState<number | null>(null);
   const dirty = useRef(new Set<string>());
   const pendingWrites = useRef(new Set<Promise<unknown>>());
@@ -33,6 +37,10 @@ export const UserInstrumentManager: React.FC<Props> = ({ onClose }) => {
 
   useEffect(() => UserInstrumentRegistry.subscribe(refresh), []);
   useEffect(() => setNameDraft(selected?.displayName ?? ''), [selected?.instrumentId, selected?.displayName]);
+  useEffect(() => {
+    setDescriptionDraft(selected?.description ?? '');
+    setBatchStatus(null);
+  }, [selected?.instrumentId, selected?.description]);
   useEffect(() => {
     const keydown = (event: KeyboardEvent) => { if (event.key === 'Escape') void close(); };
     window.addEventListener('keydown', keydown);
@@ -99,6 +107,55 @@ export const UserInstrumentManager: React.FC<Props> = ({ onClose }) => {
     } catch { await showAlert(t('userInstrument.error.decode')); }
   };
 
+  const batchUpload = async (fileList: FileList | File[] | null) => {
+    if (!selected || !fileList || fileList.length === 0 || isBatchImporting) return;
+    const files = Array.from(fileList).filter(f => UserInstrumentRegistry.isSupportedAudioFile(f));
+    if (files.length === 0) {
+      await showAlert(t('userInstrument.error.unsupportedFile'));
+      return;
+    }
+
+    setIsBatchImporting(true);
+    setBatchStatus(null);
+    const instrumentId = selected.instrumentId;
+    const existingPitches = new Set(Object.keys(selected.samples).map(Number));
+    const fallbackStart = selected.percussion ? 36 : Math.max(selected.pitchRange[0], 48);
+    const { planned, skipped } = planBatchSampleImport(files, selected.pitchRange, existingPitches, fallbackStart);
+
+    let importedCount = 0;
+    let failedCount = 0;
+    const context = new AudioContext();
+    try {
+      for (const entry of planned) {
+        try {
+          await context.decodeAudioData((await entry.file.arrayBuffer()).slice(0));
+          await UserInstrumentRegistry.storeSample(instrumentId, entry.pitch, entry.file, entry.label);
+          dirty.current.add(instrumentId);
+          importedCount += 1;
+        } catch {
+          failedCount += 1;
+        }
+      }
+    } finally {
+      await context.close().catch(() => undefined);
+      setIsBatchImporting(false);
+    }
+
+    const totalSkipped = skipped.length + failedCount;
+    setBatchStatus(
+      t('userInstrument.batchImport.result', {
+        imported: importedCount,
+        skipped: totalSkipped,
+      }),
+    );
+  };
+
+  const updateSampleLabel = async (pitch: number, label: string) => {
+    if (!selected) return;
+    await UserInstrumentRegistry.updateSampleLabel(selected.instrumentId, pitch, label);
+    dirty.current.add(selected.instrumentId);
+  };
+
   const removeSample = async (pitch: number) => {
     if (!selected || !await showConfirm(t('userInstrument.confirm.deleteSample', { pitch: pitchToNoteNameString(pitch) }))) return;
     await UserInstrumentRegistry.deleteSample(selected.instrumentId, pitch); dirty.current.add(selected.instrumentId);
@@ -163,9 +220,26 @@ export const UserInstrumentManager: React.FC<Props> = ({ onClose }) => {
             <label className="field-image">{t('userInstrument.field.image')}<span className="image-field"><img src={`${import.meta.env.BASE_URL}resources/instruments/${selected.image}`} alt=""/><select value={selected.image} onChange={e => void update({ image: e.target.value })}>{IMAGES.map(image => <option key={image} value={image}>{image.replace(/\.png$/i, '')}</option>)}</select></span></label>
             <label className="field-fallback">{t('userInstrument.field.fallback')}<select value={selected.fallbackInstrument} onChange={e => void update({ fallbackInstrument: e.target.value })}>{Object.keys(INSTRUMENT_GROUPS).map(group => <optgroup key={group} label={getInstrumentGroupLabel(group as InstrumentGroupKey, t)}>{Object.entries(FLUIDR3_INSTRUMENT_MAP).filter(([, value]) => value.group === group).map(([id]) => <option key={id} value={id}>{getInstrumentDisplayName(id, t)}</option>)}</optgroup>)}</select></label>
             <div className="field-actions"><label className="check"><input type="checkbox" checked={selected.enabled} onChange={e => void update({ enabled: e.target.checked })}/> {t('userInstrument.field.enabled')}</label><label className="check"><input type="checkbox" checked={selected.percussion} onChange={e => void update({ percussion: e.target.checked })}/> {t('userInstrument.field.percussion')}</label><button className="delete-instrument" onClick={() => void removeInstrument()}>{t('userInstrument.deleteInstrument')}</button></div>
+            <label className="field-description">{t('userInstrument.field.description')}<input value={descriptionDraft} placeholder={t('userInstrument.field.descriptionPlaceholder')} onChange={e => setDescriptionDraft(e.target.value)} onBlur={() => { if (descriptionDraft !== (selected.description ?? '')) void update({ description: descriptionDraft.trim() || undefined }); }}/></label>
           </div>
-          <div className="sample-table-hint">{t('userInstrument.sampleHint')}</div>
-          <div className="sample-table"><table><thead><tr><th>{t('userInstrument.table.pitch')}</th><th>{t('userInstrument.table.soundFile')}</th><th></th></tr></thead><tbody>{pitches.map(pitch => { const sample = selected.samples[String(pitch)]; const isPreviewing = previewingPitch === pitch; return <tr key={pitch} onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); void upload(pitch, e.dataTransfer.files[0]); }}><td>{pitchToNoteNameString(pitch)}</td><td>{sample ? <span className="sample-file"><button className={`sample-preview-button${isPreviewing ? ' playing' : ''}`} aria-label={t(isPreviewing ? 'userInstrument.preview.stopAria' : 'userInstrument.preview.playAria', { file: sample.originalFileName })} title={t(isPreviewing ? 'userInstrument.preview.stop' : 'userInstrument.preview.play')} onClick={() => void playSample(pitch)}><span/></button><span className="sample-file-name">{sample.originalFileName}</span></span> : <label className="upload-link">{t('userInstrument.uploadSound')}<input type="file" accept=".wav,.mp3,audio/wav,audio/mpeg" onChange={e => void upload(pitch, e.target.files?.[0])}/></label>}</td><td>{sample && <button className="link-button" onClick={() => void removeSample(pitch)}>{t('userInstrument.delete')}</button>}</td></tr>; })}</tbody></table></div>
+          <div className="sample-table-hint sample-table-toolbar">
+            <span>{t('userInstrument.sampleHint')}</span>
+            <label className={`batch-import-btn${isBatchImporting ? ' disabled' : ''}`}>
+              {isBatchImporting ? t('userInstrument.batchImport.importing') : t('userInstrument.batchImport.button')}
+              <input type="file" multiple accept=".wav,.mp3,audio/wav,audio/mpeg" disabled={isBatchImporting} onChange={e => { void batchUpload(e.target.files); e.target.value = ''; }} />
+            </label>
+          </div>
+          {batchStatus && <div className="sample-batch-status">{batchStatus}</div>}
+          <div
+            className="sample-table"
+            onDragOver={e => e.preventDefault()}
+            onDrop={e => {
+              if (e.dataTransfer.files.length > 1) {
+                e.preventDefault();
+                void batchUpload(e.dataTransfer.files);
+              }
+            }}
+          ><table><thead><tr><th>{t('userInstrument.table.pitch')}</th><th>{t('userInstrument.table.soundFile')}</th><th>{t('userInstrument.table.label')}</th><th></th></tr></thead><tbody>{pitches.map(pitch => { const sample = selected.samples[String(pitch)]; const isPreviewing = previewingPitch === pitch; return <tr key={pitch} onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); if (e.dataTransfer.files.length > 1) { e.stopPropagation(); void batchUpload(e.dataTransfer.files); } else { e.stopPropagation(); void upload(pitch, e.dataTransfer.files[0]); } }}><td>{pitchToNoteNameString(pitch)} ({pitch})</td><td>{sample ? <span className="sample-file"><button className={`sample-preview-button${isPreviewing ? ' playing' : ''}`} aria-label={t(isPreviewing ? 'userInstrument.preview.stopAria' : 'userInstrument.preview.playAria', { file: sample.originalFileName })} title={t(isPreviewing ? 'userInstrument.preview.stop' : 'userInstrument.preview.play')} onClick={() => void playSample(pitch)}><span/></button><span className="sample-file-name" title={sample.originalFileName}>{sample.originalFileName}</span></span> : <label className="upload-link">{t('userInstrument.uploadSound')}<input type="file" accept=".wav,.mp3,audio/wav,audio/mpeg" onChange={e => void upload(pitch, e.target.files?.[0])}/></label>}</td><td>{sample && <input className="sample-label-input" defaultValue={sample.label ?? ''} key={`${selected.instrumentId}-${pitch}-${sample.storedFileName}`} placeholder={t('userInstrument.table.labelPlaceholder')} onBlur={e => { if (e.target.value !== (sample.label ?? '')) void updateSampleLabel(pitch, e.target.value); }}/>}</td><td>{sample && <button className="link-button" onClick={() => void removeSample(pitch)}>{t('userInstrument.delete')}</button>}</td></tr>; })}</tbody></table></div>
         </> : <div className="empty-instruments">{t('userInstrument.empty')}</div>}</main>
       </div>
     </div>

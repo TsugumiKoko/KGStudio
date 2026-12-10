@@ -1,6 +1,12 @@
 import { KGTrackFXChain } from './KGTrackFXChain';
 import { getReverbTailSeconds } from './reverbPresets';
-import type { KGFX } from '../fx';
+import { getDelayTailSeconds, type KGFX } from '../fx';
+import {
+  createNativeSynthEngine,
+  getNativeSynthTailSeconds,
+  isNativeSynthInstrument,
+  type NativeSynthEngine,
+} from './nativeSynths';
 import * as Tone from 'tone';
 import type { KGProject } from '../KGProject';
 import type { KGMidiNote } from '../midi/KGMidiNote';
@@ -34,15 +40,78 @@ import { tickRangeToSeconds, tickToSeconds, secondsToTick, findGlobalTrackByType
 import { GlobalTrackType } from '../global-track';
 import { ConfigManager } from '../config/ConfigManager';
 import { Mp3Encoder } from '@breezystack/lamejs';
+import JSZip from 'jszip';
 import { createStereoTrackPanner } from './createStereoTrackPanner';
 import { instVelaRenderer } from '../../util/instvela/renderer';
 import { getInstVelaInstrument } from '../../util/instvela/instruments';
+import {
+  applyGainAndCeiling,
+  computeNormalizationGainDb,
+  createPlainAudioBuffer,
+  downmixBufferToMono,
+  encodeOgg,
+  measureLoudness,
+  mixAudioBuffers,
+  wrapAudioBufferLoopTail,
+  type AudioBufferLike,
+  type LoudnessMetrics,
+} from '../../util/audioExportUtil';
+
+export type ExportAudioFormat = 'wav' | 'ogg' | 'mp3';
+export type ExportRangeMode = 'auto' | 'loop' | 'project' | 'custom';
+export type LoopExportMode = 'standard' | 'seamless_wrap';
+export type StemGroupingMode = 'by_group' | 'per_track';
 
 export interface RenderOptions {
   sampleRate?: number;  // default 44100
-  channels?: number;    // default 2 (stereo)
+  channels?: number;    // default 2 (stereo); 1 = mono downmix
   tailSeconds?: number; // extra seconds after last note for release/reverb (default 2)
   mp3Kbps?: number;     // MP3 bitrate in kbps (default 192)
+  oggQuality?: number;  // OGG Vorbis VBR quality -1..10 (default 7)
+  rangeMode?: ExportRangeMode; // default 'auto' (preserves existing loop/content behavior)
+  customBarRange?: [number, number]; // 0-based inclusive [startBar, endBar] when rangeMode === 'custom'
+  loopExportMode?: LoopExportMode; // default 'standard'; 'seamless_wrap' folds tail back onto loop start
+  normalizeLufs?: number | null; // e.g. -17 for RTS BGM; null/undefined disables LUFS normalization
+  peakCeilingDb?: number | null; // e.g. -1.0 dBTP; applied when normalizing or ceiling-limiting
+  includedTrackIds?: ReadonlySet<string>; // optional filter for stem rendering
+  ignoreSolo?: boolean; // ignore live solo state when rendering stems
+}
+
+export interface ExportAudioMetadata {
+  bpm: number;
+  timeSignature: { numerator: number; denominator: number };
+  startTick: number;
+  endTick: number;
+  barCount: number;
+  beatCount: number;
+  durationSeconds: number;
+  sampleRate: number;
+  channels: number;
+  seamlessLoop: boolean;
+  integratedLufs: number;
+  truePeakDb: number;
+  appliedGainDb: number;
+}
+
+export interface ExportStemEntry {
+  stemId: string;
+  fileName: string;
+  trackNames: string[];
+  integratedLufs: number;
+  truePeakDb: number;
+}
+
+export interface ExportStemsPackageOptions extends RenderOptions {
+  format?: ExportAudioFormat;
+  stemGrouping?: StemGroupingMode;
+  includeFullMix?: boolean;
+  includeMetaJson?: boolean;
+}
+
+export interface ExportStemsPackageReport {
+  zipFileName: string;
+  meta: ExportAudioMetadata;
+  stems: ExportStemEntry[];
 }
 
 export interface RenderingEvent {
@@ -97,9 +166,26 @@ export class KGOfflineRenderer {
    * Render the project to a ToneAudioBuffer using Tone.Offline.
    */
   public async renderToBuffer(project: KGProject, options?: RenderOptions): Promise<Tone.ToneAudioBuffer> {
+    const result = await this.renderInternal(project, options);
+    return result.toneBuffer;
+  }
+
+  private async renderInternal(project: KGProject, options?: RenderOptions): Promise<{
+    toneBuffer: Tone.ToneAudioBuffer;
+    startTick: number;
+    endTick: number;
+    bodyDurationSeconds: number;
+    sampleRate: number;
+    requestedChannels: number;
+    bpm: number;
+  }> {
     const sampleRate = options?.sampleRate ?? 44100;
-    const channels = options?.channels ?? 2;
+    const requestedChannels = options?.channels ?? 2;
+    const renderChannels = requestedChannels === 1 ? 2 : requestedChannels;
     const requestedTailSeconds = options?.tailSeconds ?? 2;
+    const rangeMode: ExportRangeMode = options?.rangeMode ?? 'auto';
+    const includedTrackIds = options?.includedTrackIds;
+    const ignoreSolo = options?.ignoreSolo ?? Boolean(includedTrackIds);
     await instVelaRenderer.prepareProject(project);
     const renderedStrings = instVelaRenderer.getProjectBuffers(project);
 
@@ -112,16 +198,24 @@ export class KGOfflineRenderer {
     let renderEndTick: number;
     const bounceStartsFromBeat1 = (ConfigManager.instance().get('audio.bounce_starts_from_beat_1') as boolean) ?? true;
 
-    const isLooping = project.getIsLooping();
-    // Looping range is determined up-front; non-looping range is computed
-    // after collecting track data (see below).
-    if (isLooping) {
-      const [startBar, endBarOriginal] = project.getLoopingRange();
-      const endBar = (startBar === 0 && endBarOriginal === 0) ? project.getMaxBars() : endBarOriginal;
+    const useLoopRange = rangeMode === 'loop' || (rangeMode === 'auto' && project.getIsLooping());
+    if (rangeMode === 'custom' && options?.customBarRange) {
+      const [rawStart, rawEnd] = options.customBarRange;
+      const startBar = Math.max(0, Math.floor(rawStart));
+      const endBar = Math.max(startBar, Math.floor(rawEnd));
       renderStartTick = startBar * ticksPerBar;
-      renderEndTick = (endBar + 1) * ticksPerBar; // +1 because endBar is inclusive
+      renderEndTick = (endBar + 1) * ticksPerBar;
+    } else if (useLoopRange) {
+      const [startBar, endBarOriginal] = project.getLoopingRange();
+      const endBar = (startBar === 0 && endBarOriginal === 0) ? project.getMaxBars() - 1 : endBarOriginal;
+      // Preserve exact legacy behavior when loopingRange is [0, 0] in auto mode
+      const normalizedEndBar = (startBar === 0 && endBarOriginal === 0 && rangeMode === 'auto')
+        ? project.getMaxBars()
+        : endBar;
+      renderStartTick = startBar * ticksPerBar;
+      renderEndTick = (normalizedEndBar + 1) * ticksPerBar; // +1 because endBar is inclusive
     } else {
-      // Placeholder — will be refined after track data collection
+      // Placeholder — will be refined after track data collection in 'auto' mode
       renderEndTick = project.getMaxBars() * ticksPerBar;
     }
 
@@ -174,6 +268,9 @@ export class KGOfflineRenderer {
 
     for (const track of tracks) {
       const trackId = track.getId().toString();
+      if (includedTrackIds && !includedTrackIds.has(trackId)) {
+        continue;
+      }
 
       if (track.getType() === 'MIDI') {
         const midiTrack = track as KGMidiTrack;
@@ -182,7 +279,7 @@ export class KGOfflineRenderer {
         // Get live bus state for volume/mute/solo via public getters
         const volume = audioInterface.getTrackVolume(trackId);
         const muted = audioInterface.getTrackMuted(trackId);
-        const solo = audioInterface.getTrackSolo(trackId);
+        const solo = ignoreSolo ? false : audioInterface.getTrackSolo(trackId);
         if (solo) hasSoloedTracks = true;
 
         if (getInstVelaInstrument(instrumentName)) {
@@ -202,8 +299,9 @@ export class KGOfflineRenderer {
             }];
           });
           const volumeAutomation = track.getVolumeAutomation().map(point => ({ tick: point.getTick(), value: point.getValue() }));
+          const panAutomation = track.getPanAutomation().map(point => ({ tick: point.getTick(), value: point.getValue() }));
           const midiVolumeAutomation = collectMidiVolumeAutomationPoints(midiRegions);
-          audioTrackData.push({ fx: track.getFX().map(effect => effect.clone()), trackId, volume, muted, solo, volumeAutomation, panAutomation: [], midiVolumeAutomation, regions });
+          audioTrackData.push({ fx: track.getFX().map(effect => effect.clone()), trackId, volume, muted, solo, volumeAutomation, panAutomation, midiVolumeAutomation, regions });
           continue;
         }
 
@@ -260,7 +358,7 @@ export class KGOfflineRenderer {
       } else if (track.getType() === 'Wave') {
         const volume = audioInterface.getTrackVolume(trackId);
         const muted = audioInterface.getTrackMuted(trackId);
-        const solo = audioInterface.getTrackSolo(trackId);
+        const solo = ignoreSolo ? false : audioInterface.getTrackSolo(trackId);
         if (solo) hasSoloedTracks = true;
 
         const regions: typeof audioTrackData[0]['regions'] = [];
@@ -288,8 +386,8 @@ export class KGOfflineRenderer {
       }
     }
 
-    // For non-looping mode, tighten the render range to the actual content
-    if (!isLooping) {
+    // For non-looping auto mode, tighten the render range to the actual content
+    if (rangeMode === 'auto' && !useLoopRange) {
       let contentStart = Infinity;
       let contentEnd = 0;
 
@@ -317,17 +415,21 @@ export class KGOfflineRenderer {
       // else: no content found, keep the full project range as fallback
     }
 
-    // Include serial reverb tails after the existing source-release allowance.
-    const reverbTailSeconds = Math.max(0, ...[...midiTrackData, ...audioTrackData]
+    // Include serial reverb, delay, and native synth release tails after the existing source-release allowance.
+    const fxTailSeconds = Math.max(0, ...[...midiTrackData, ...audioTrackData]
       .filter(track => shouldPlay(track, hasSoloedTracks) && (hasSoloedTracks || !track.muted))
-      .map(track => getReverbTailSeconds(track.fx)));
-    const durationSeconds = tickRangeToSeconds(project, renderStartTick, renderEndTick)
-      + requestedTailSeconds + reverbTailSeconds;
+      .map(track => getReverbTailSeconds(track.fx) + getDelayTailSeconds(track.fx)));
+    const synthTailSeconds = Math.max(0, ...midiTrackData
+      .filter(track => shouldPlay(track, hasSoloedTracks) && (hasSoloedTracks || !track.muted))
+      .map(track => getNativeSynthTailSeconds(String(track.instrumentName))));
+    const bodyDurationSeconds = tickRangeToSeconds(project, renderStartTick, renderEndTick);
+    const durationSeconds = bodyDurationSeconds + Math.max(requestedTailSeconds, synthTailSeconds) + fxTailSeconds;
 
-    console.log(`Offline render: ${durationSeconds}s (beats ${renderStartTick}-${renderEndTick}), ${sampleRate}Hz, ${channels}ch`);
+    console.log(`Offline render: ${durationSeconds}s (body ${bodyDurationSeconds}s, ticks ${renderStartTick}-${renderEndTick}), ${sampleRate}Hz, ${renderChannels}ch`);
 
     // Run offline render
     const fxChains: KGTrackFXChain[] = [];
+    const nativeSynths: NativeSynthEngine[] = [];
     const buffer = await Tone.Offline(async (context) => {
       // Master gain routed to offline destination
       const masterGain = new Tone.Gain(1).toDestination();
@@ -357,26 +459,9 @@ export class KGOfflineRenderer {
 
         const promise = (async () => {
           try {
-            // Get cached buffers from pool
-            const audioBuffers = await KGToneBuffersPool.instance().getToneAudioBuffers(String(trackInfo.instrumentName));
-            const pitchRange = resolveInstrumentDefinition(String(trackInfo.instrumentName))?.pitchRange || [21, 108];
-            const urlMap = KGToneSamplerFactory.instance().convertBuffersToUrls(audioBuffers, pitchRange);
-
-            // Create sampler inside offline context
-            const sampler = await new Promise<Tone.Sampler>((resolve, reject) => {
-              const timeout = setTimeout(() => reject(new Error(`Offline sampler timeout: ${trackInfo.instrumentName}`)), 30000);
-              const s = new Tone.Sampler({
-                urls: urlMap,
-                onload: () => { clearTimeout(timeout); resolve(s); },
-                onerror: (err) => { clearTimeout(timeout); reject(err); },
-              });
-            });
-
-            // Track volumes are stored in dB across the app, with 0 meaning unity gain.
-            sampler.volume.value = 0;
+            const instrumentKey = String(trackInfo.instrumentName);
             const trackGain = new Tone.Gain(getOfflineTrackGain(trackInfo.volume, !hasSoloedTracks && trackInfo.muted));
             const trackPanner = createStereoTrackPanner(0);
-            sampler.connect(trackGain);
             trackGain.connect(trackPanner);
             const fxChain = new KGTrackFXChain();
             fxChains.push(fxChain);
@@ -420,6 +505,76 @@ export class KGOfflineRenderer {
                 quantizeValue: clampMidiControllerValue,
               }
             );
+
+            // Native Tone.js Sci-Fi Synth path (zero CDN dependency, deterministic offline render)
+            if (isNativeSynthInstrument(instrumentKey)) {
+              const nativeSynth = createNativeSynthEngine(instrumentKey, context);
+              nativeSynths.push(nativeSynth);
+              nativeSynth.volume.value = 0;
+              nativeSynth.connect(trackGain);
+
+              const initialPb = midiPitchBendToNormalized(
+                resolveMidiAutomationValueAtTick(trackInfo.pitchBends, renderStartTick, MIDI_PITCH_BEND_CENTER)
+              );
+              const initialExpr = clampMidiControllerValue(
+                resolveMidiAutomationValueAtTick(mergedExpressionEvents, renderStartTick, 127, 'linear')
+              ) / 127;
+              nativeSynth.setPitchBend(initialPb, 0);
+              nativeSynth.setExpression(initialExpr, 0);
+
+              for (const point of bakedTrackPitchBends) {
+                if (point.tick <= renderStartTick) continue;
+                context.transport.schedule((time) => {
+                  nativeSynth.setPitchBend(midiPitchBendToNormalized(point.value), time);
+                }, ticksToOfflineTransportTime(point.tick, renderStartTick));
+              }
+              for (const point of bakedExpressionEvents) {
+                if (point.tick <= renderStartTick) continue;
+                context.transport.schedule((time) => {
+                  nativeSynth.setExpression(clampMidiControllerValue(point.value) / 127, time);
+                }, ticksToOfflineTransportTime(point.tick, renderStartTick));
+              }
+
+              for (const regionInfo of trackInfo.regions) {
+                for (const note of regionInfo.notes) {
+                  const sustainedEndTick = resolveSustainExtendedEndTick(
+                    trackInfo.controllerEventsByType[64],
+                    note.endTick,
+                    0,
+                    regionInfo.endTick
+                  );
+                  if (note.startTick >= renderEndTick || sustainedEndTick <= renderStartTick) continue;
+                  const effectiveStartTick = Math.max(note.startTick, renderStartTick);
+                  const effectiveEndTick = Math.min(sustainedEndTick, renderEndTick);
+                  const noteDuration = tickRangeToSeconds(project, effectiveStartTick, effectiveEndTick);
+                  if (noteDuration <= 0) continue;
+                  const velocity = note.velocity / 127;
+                  context.transport.schedule((time) => {
+                    nativeSynth.triggerAttackRelease(note.pitch, noteDuration, time, velocity);
+                  }, ticksToOfflineTransportTime(effectiveStartTick, renderStartTick));
+                }
+              }
+              return;
+            }
+
+            // Get cached buffers from pool
+            const audioBuffers = await KGToneBuffersPool.instance().getToneAudioBuffers(instrumentKey);
+            const pitchRange = resolveInstrumentDefinition(instrumentKey)?.pitchRange || [21, 108];
+            const urlMap = KGToneSamplerFactory.instance().convertBuffersToUrls(audioBuffers, pitchRange);
+
+            // Create sampler inside offline context
+            const sampler = await new Promise<Tone.Sampler>((resolve, reject) => {
+              const timeout = setTimeout(() => reject(new Error(`Offline sampler timeout: ${trackInfo.instrumentName}`)), 30000);
+              const s = new Tone.Sampler({
+                urls: urlMap,
+                onload: () => { clearTimeout(timeout); resolve(s); },
+                onerror: (err) => { clearTimeout(timeout); reject(err); },
+              });
+            });
+
+            // Track volumes are stored in dB across the app, with 0 meaning unity gain.
+            sampler.volume.value = 0;
+            sampler.connect(trackGain);
 
             // Schedule all notes for this track
             for (const regionInfo of trackInfo.regions) {
@@ -563,84 +718,389 @@ export class KGOfflineRenderer {
 
       // Start offline transport
       context.transport.start(0);
-    }, durationSeconds, channels, sampleRate).finally(() => {
+    }, durationSeconds, renderChannels, sampleRate).finally(() => {
+      nativeSynths.forEach(synth => synth.dispose());
       fxChains.forEach(chain => chain.dispose());
     });
 
     console.log(`Offline render complete: ${buffer.duration}s, ${buffer.numberOfChannels}ch`);
-    return buffer;
+    return {
+      toneBuffer: buffer,
+      startTick: renderStartTick,
+      endTick: renderEndTick,
+      bodyDurationSeconds,
+      sampleRate,
+      requestedChannels,
+      bpm,
+    };
   }
 
   /**
-   * Render the project and download as a WAV file.
+   * Render and post-process audio (seamless loop wraparound, mono downmix, LUFS normalization & ceiling).
    */
-  public async bounceToWav(project: KGProject, fileName?: string, options?: RenderOptions): Promise<void> {
+  public async renderProcessedAudio(
+    project: KGProject,
+    options?: RenderOptions,
+  ): Promise<{ buffer: AudioBufferLike; metrics: LoudnessMetrics; meta: ExportAudioMetadata }> {
+    const rendered = await this.renderInternal(project, options);
+    const rawAudio = rendered.toneBuffer.get() as AudioBufferLike;
+    const loopExportMode: LoopExportMode = options?.loopExportMode ?? 'standard';
+    const sampleRate = rendered.sampleRate;
+
+    let processed: AudioBufferLike = rawAudio;
+    if (loopExportMode === 'seamless_wrap') {
+      const targetFrames = Math.max(1, Math.round(rendered.bodyDurationSeconds * sampleRate));
+      processed = wrapAudioBufferLoopTail(processed, targetFrames);
+    }
+
+    if (rendered.requestedChannels === 1 && processed.numberOfChannels > 1) {
+      processed = downmixBufferToMono(processed);
+    }
+
+    let appliedGainDb = 0;
+    const preMetrics = measureLoudness(processed);
+    const shouldNormalize = typeof options?.normalizeLufs === 'number' && Number.isFinite(options.normalizeLufs);
+    const ceilingDb = options?.peakCeilingDb !== undefined ? options.peakCeilingDb : (shouldNormalize ? -1.0 : null);
+
+    if (shouldNormalize || (typeof ceilingDb === 'number' && Number.isFinite(ceilingDb) && preMetrics.truePeakDb > ceilingDb)) {
+      appliedGainDb = computeNormalizationGainDb(
+        preMetrics,
+        shouldNormalize ? options?.normalizeLufs : null,
+        ceilingDb,
+      );
+      if (Math.abs(appliedGainDb) > 1e-4) {
+        processed = applyGainAndCeiling(processed, appliedGainDb, ceilingDb);
+      }
+    }
+
+    const finalMetrics = measureLoudness(processed);
+    const timeSignature = project.getTimeSignature();
+    const ticksPerBar = timeSignature.numerator * 960 * (4 / timeSignature.denominator);
+    const spanTicks = Math.max(0, rendered.endTick - rendered.startTick);
+    const barCount = Number((spanTicks / ticksPerBar).toFixed(4));
+    const beatCount = Number((spanTicks / 960).toFixed(4));
+
+    const meta: ExportAudioMetadata = {
+      bpm: rendered.bpm,
+      timeSignature: { ...timeSignature },
+      startTick: rendered.startTick,
+      endTick: rendered.endTick,
+      barCount,
+      beatCount,
+      durationSeconds: processed.duration,
+      sampleRate: processed.sampleRate,
+      channels: processed.numberOfChannels,
+      seamlessLoop: loopExportMode === 'seamless_wrap',
+      integratedLufs: finalMetrics.integratedLufs,
+      truePeakDb: finalMetrics.truePeakDb,
+      appliedGainDb,
+    };
+
+    return { buffer: processed, metrics: finalMetrics, meta };
+  }
+
+  private async encodeBufferToBlob(
+    buffer: AudioBufferLike,
+    format: ExportAudioFormat,
+    options?: RenderOptions,
+  ): Promise<{ blob: Blob; ext: string }> {
+    if (format === 'ogg') {
+      const oggBytes = await encodeOgg(buffer, options?.oggQuality ?? 7);
+      const copy = new Uint8Array(oggBytes.byteLength);
+      copy.set(oggBytes);
+      return { blob: new Blob([copy.buffer], { type: 'audio/ogg' }), ext: 'ogg' };
+    }
+    if (format === 'mp3') {
+      const mp3Data = encodeMp3(buffer, options?.mp3Kbps ?? 192);
+      const blobParts = mp3Data.map(chunk => {
+        const copy = new Uint8Array(chunk.byteLength);
+        copy.set(chunk);
+        return copy.buffer;
+      });
+      return { blob: new Blob(blobParts, { type: 'audio/mp3' }), ext: 'mp3' };
+    }
+    const wavData = encodeWav(buffer);
+    return { blob: new Blob([wavData], { type: 'audio/wav' }), ext: 'wav' };
+  }
+
+  private triggerDownload(blob: Blob, downloadFileName: string): void {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = downloadFileName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  }
+
+  /**
+   * Unified single-file audio export supporting WAV, OGG Vorbis, MP3,
+   * seamless loop tail wraparound, mono downmix, and LUFS normalization.
+   */
+  public async bounceAudio(
+    project: KGProject,
+    fileName?: string,
+    format: ExportAudioFormat = 'wav',
+    options?: RenderOptions,
+  ): Promise<ExportAudioMetadata | null> {
     if (this._isRendering) {
       console.warn('Already rendering, ignoring bounce request');
-      return;
+      return null;
     }
 
     this._isRendering = true;
-    this.emitRenderingEvent({ type: 'start', message: 'Bouncing to WAV...' });
+    const upper = format.toUpperCase();
+    this.emitRenderingEvent({ type: 'start', message: `Bouncing to ${upper}...` });
 
     try {
-      const toneBuffer = await this.renderToBuffer(project, options);
-      const audioBuffer = toneBuffer.get() as AudioBuffer;
-      const wavData = encodeWav(audioBuffer);
-
-      // Trigger download
-      const blob = new Blob([wavData], { type: 'audio/wav' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `${fileName ?? 'bounce'}.wav`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-
+      const { buffer, meta } = await this.renderProcessedAudio(project, options);
+      const { blob, ext } = await this.encodeBufferToBlob(buffer, format, options);
+      const cleanName = sanitizeFileSlug(fileName ?? 'bounce');
+      this.triggerDownload(blob, `${cleanName}.${ext}`);
       this.emitRenderingEvent({ type: 'end', message: 'Bounce complete' });
-      console.log('WAV bounce complete');
+      console.log(`${upper} bounce complete (LUFS: ${meta.integratedLufs.toFixed(1)}, True Peak: ${meta.truePeakDb.toFixed(1)} dBTP)`);
+      return meta;
     } catch (error) {
-      console.error('Bounce to WAV failed:', error);
+      console.error(`Bounce to ${upper} failed:`, error);
       this.emitRenderingEvent({ type: 'error', message: String(error) });
       throw error;
     } finally {
       this._isRendering = false;
     }
   }
+
+  /**
+   * Render the project and download as a WAV file.
+   */
+  public async bounceToWav(project: KGProject, fileName?: string, options?: RenderOptions): Promise<void> {
+    await this.bounceAudio(project, fileName, 'wav', options);
+  }
+
+  /**
+   * Render the project and download as an OGG Vorbis file (Godot BGM compliant).
+   */
+  public async bounceToOgg(project: KGProject, fileName?: string, options?: RenderOptions): Promise<ExportAudioMetadata | null> {
+    return this.bounceAudio(project, fileName, 'ogg', options);
+  }
+
   /**
    * Render the project and download as an MP3 file.
    */
   public async bounceToMp3(project: KGProject, fileName?: string, options?: RenderOptions): Promise<void> {
+    await this.bounceAudio(project, fileName, 'mp3', options);
+  }
+
+  /**
+   * Render vertical adaptive stems (grouped by track `stemGroup` or per track),
+   * apply linked LUFS normalization computed from the full combined mix so layer
+   * balance stays identical, and download a ZIP containing stems + optional full mix + Godot `bgm_meta.json`.
+   */
+  public async bounceStemsPackage(
+    project: KGProject,
+    baseName?: string,
+    options?: ExportStemsPackageOptions,
+  ): Promise<ExportStemsPackageReport | null> {
     if (this._isRendering) {
-      console.warn('Already rendering, ignoring bounce request');
-      return;
+      console.warn('Already rendering, ignoring stem package request');
+      return null;
+    }
+
+    const format: ExportAudioFormat = options?.format ?? 'ogg';
+    const stemGrouping: StemGroupingMode = options?.stemGrouping ?? 'by_group';
+    const includeFullMix = options?.includeFullMix ?? true;
+    const includeMetaJson = options?.includeMetaJson ?? true;
+    const slug = sanitizeFileSlug(baseName ?? project.getName() ?? 'rts_bgm');
+
+    const audioInterface = KGAudioInterface.instance();
+    const activeTracks = project.getTracks().filter(track => {
+      const trackId = track.getId().toString();
+      return !audioInterface.getTrackMuted(trackId);
+    });
+
+    if (activeTracks.length === 0) {
+      throw new Error('No unmuted tracks available for stem export.');
+    }
+
+    // Group tracks by stemGroup (or 1-to-1 per track)
+    const groups = new Map<string, { trackIds: Set<string>; trackNames: string[] }>();
+    if (stemGrouping === 'per_track') {
+      for (const track of activeTracks) {
+        const stemKey = sanitizeFileSlug(track.getName() || `track_${track.getId()}`);
+        let uniqueKey = stemKey;
+        let suffix = 2;
+        while (groups.has(uniqueKey)) {
+          uniqueKey = `${stemKey}_${suffix++}`;
+        }
+        groups.set(uniqueKey, {
+          trackIds: new Set([track.getId().toString()]),
+          trackNames: [track.getName()],
+        });
+      }
+    } else {
+      for (const track of activeTracks) {
+        const stemKey = track.getStemGroup() ?? 'ungrouped';
+        const existing = groups.get(stemKey);
+        if (existing) {
+          existing.trackIds.add(track.getId().toString());
+          existing.trackNames.push(track.getName());
+        } else {
+          groups.set(stemKey, {
+            trackIds: new Set([track.getId().toString()]),
+            trackNames: [track.getName()],
+          });
+        }
+      }
     }
 
     this._isRendering = true;
-    this.emitRenderingEvent({ type: 'start', message: 'Bouncing to MP3...' });
+    const totalStems = groups.size;
+    this.emitRenderingEvent({ type: 'start', message: `Rendering ${totalStems} stems...` });
 
     try {
-      const toneBuffer = await this.renderToBuffer(project, options);
-      const audioBuffer = toneBuffer.get() as AudioBuffer;
-      const mp3Data = encodeMp3(audioBuffer, options?.mp3Kbps ?? 192);
+      const renderedStems: Array<{
+        stemId: string;
+        trackNames: string[];
+        buffer: AudioBufferLike;
+        meta: ExportAudioMetadata;
+      }> = [];
 
-      // Trigger download
-      const blob = new Blob(mp3Data, { type: 'audio/mp3' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `${fileName ?? 'bounce'}.mp3`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
+      // Lock identical bar bounds across every stem
+      const sharedRangeMode: ExportRangeMode = options?.rangeMode === 'auto' || !options?.rangeMode
+        ? (project.getIsLooping() ? 'loop' : 'project')
+        : options.rangeMode;
 
-      this.emitRenderingEvent({ type: 'end', message: 'Bounce complete' });
-      console.log('MP3 bounce complete');
+      let stemIndex = 0;
+      for (const [stemId, group] of groups.entries()) {
+        stemIndex += 1;
+        this.emitRenderingEvent({
+          type: 'start',
+          message: `Rendering stem ${stemIndex}/${totalStems}: ${stemId}...`,
+        });
+
+        const { buffer, meta } = await this.renderProcessedAudio(project, {
+          ...options,
+          rangeMode: sharedRangeMode,
+          includedTrackIds: group.trackIds,
+          ignoreSolo: true,
+          // Defer normalization until we measure the summed full mix!
+          normalizeLufs: null,
+          peakCeilingDb: null,
+        });
+        renderedStems.push({ stemId, trackNames: group.trackNames, buffer, meta });
+      }
+
+      // Pad/align all stem buffers to the exact same frame count (defensive)
+      const targetFrames = renderedStems[0].buffer.length;
+      const sampleRate = renderedStems[0].buffer.sampleRate;
+      const alignedStems = renderedStems.map(item => ({
+        ...item,
+        buffer: alignBufferLength(item.buffer, targetFrames),
+      }));
+
+      // Measure combined mix loudness for linked normalization
+      const combinedRaw = mixAudioBuffers(alignedStems.map(item => item.buffer));
+      const combinedPreMetrics = measureLoudness(combinedRaw);
+      const shouldNormalize = typeof options?.normalizeLufs === 'number' && Number.isFinite(options.normalizeLufs);
+      const ceilingDb = options?.peakCeilingDb !== undefined ? options.peakCeilingDb : (shouldNormalize ? -1.0 : null);
+
+      let linkedGainDb = 0;
+      if (shouldNormalize || (typeof ceilingDb === 'number' && Number.isFinite(ceilingDb) && combinedPreMetrics.truePeakDb > ceilingDb)) {
+        linkedGainDb = computeNormalizationGainDb(
+          combinedPreMetrics,
+          shouldNormalize ? options?.normalizeLufs : null,
+          ceilingDb,
+        );
+      }
+
+      const zip = new JSZip();
+      const stemEntries: ExportStemEntry[] = [];
+      const ext = format;
+
+      for (const stem of alignedStems) {
+        this.emitRenderingEvent({
+          type: 'start',
+          message: `Encoding ${stem.stemId}.${ext}...`,
+        });
+        const finalBuf = Math.abs(linkedGainDb) > 1e-4
+          ? applyGainAndCeiling(stem.buffer, linkedGainDb, ceilingDb)
+          : stem.buffer;
+        const stemMetrics = measureLoudness(finalBuf);
+        const { blob } = await this.encodeBufferToBlob(finalBuf, format, options);
+        const fileName = `${slug}_${stem.stemId}.${ext}`;
+        zip.file(fileName, blob);
+        stemEntries.push({
+          stemId: stem.stemId,
+          fileName,
+          trackNames: stem.trackNames,
+          integratedLufs: Number.isFinite(stemMetrics.integratedLufs) ? Number(stemMetrics.integratedLufs.toFixed(2)) : -Infinity,
+          truePeakDb: Number.isFinite(stemMetrics.truePeakDb) ? Number(stemMetrics.truePeakDb.toFixed(2)) : -Infinity,
+        });
+      }
+
+      const finalCombined = Math.abs(linkedGainDb) > 1e-4
+        ? applyGainAndCeiling(combinedRaw, linkedGainDb, ceilingDb)
+        : combinedRaw;
+      const finalCombinedMetrics = measureLoudness(finalCombined);
+
+      if (includeFullMix) {
+        this.emitRenderingEvent({
+          type: 'start',
+          message: `Encoding full mix ${slug}.${ext}...`,
+        });
+        const { blob } = await this.encodeBufferToBlob(finalCombined, format, options);
+        zip.file(`${slug}.${ext}`, blob);
+      }
+
+      const baseMeta = alignedStems[0].meta;
+      const packageMeta: ExportAudioMetadata = {
+        ...baseMeta,
+        durationSeconds: targetFrames / sampleRate,
+        integratedLufs: finalCombinedMetrics.integratedLufs,
+        truePeakDb: finalCombinedMetrics.truePeakDb,
+        appliedGainDb: linkedGainDb,
+      };
+
+      if (includeMetaJson) {
+        const godotMeta = {
+          track_slug: slug,
+          format: ext,
+          bpm: packageMeta.bpm,
+          time_signature: `${packageMeta.timeSignature.numerator}/${packageMeta.timeSignature.denominator}`,
+          bar_beats: packageMeta.timeSignature.numerator,
+          bar_count: packageMeta.barCount,
+          beat_count: packageMeta.beatCount,
+          duration_seconds: Number(packageMeta.durationSeconds.toFixed(6)),
+          sample_rate: packageMeta.sampleRate,
+          channels: packageMeta.channels,
+          seamless_loop: packageMeta.seamlessLoop,
+          integrated_lufs: Number.isFinite(packageMeta.integratedLufs) ? Number(packageMeta.integratedLufs.toFixed(2)) : null,
+          true_peak_db: Number.isFinite(packageMeta.truePeakDb) ? Number(packageMeta.truePeakDb.toFixed(2)) : null,
+          linked_gain_db: Number(packageMeta.appliedGainDb.toFixed(2)),
+          full_mix_file: includeFullMix ? `${slug}.${ext}` : null,
+          stems: stemEntries.map(s => ({
+            stem_id: s.stemId,
+            file: s.fileName,
+            tracks: s.trackNames,
+            integrated_lufs: Number.isFinite(s.integratedLufs) ? s.integratedLufs : null,
+            true_peak_db: Number.isFinite(s.truePeakDb) ? s.truePeakDb : null,
+          })),
+        };
+        zip.file('bgm_meta.json', JSON.stringify(godotMeta, null, 2));
+      }
+
+      const zipBlob = await zip.generateAsync({ type: 'blob' });
+      const zipFileName = `${slug}_stems.zip`;
+      this.triggerDownload(zipBlob, zipFileName);
+
+      this.emitRenderingEvent({ type: 'end', message: 'Stem package export complete' });
+      return {
+        zipFileName,
+        meta: packageMeta,
+        stems: stemEntries,
+      };
     } catch (error) {
-      console.error('Bounce to MP3 failed:', error);
+      console.error('Bounce stems package failed:', error);
       this.emitRenderingEvent({ type: 'error', message: String(error) });
       throw error;
     } finally {
@@ -650,6 +1110,24 @@ export class KGOfflineRenderer {
 }
 
 // ===== HELPERS =====
+
+function sanitizeFileSlug(name: string): string {
+  const noCtrl = Array.from(name.trim(), ch => (ch.charCodeAt(0) < 32 ? '_' : ch)).join('');
+  const cleaned = noCtrl.replace(/[<>:"/\\|?*]+/g, '_').replace(/\s+/g, '_');
+  return cleaned.length > 0 ? cleaned : 'bounce';
+}
+
+function alignBufferLength(buffer: AudioBufferLike, targetFrames: number): AudioBufferLike {
+  if (buffer.length === targetFrames) return buffer;
+  const out: Float32Array[] = [];
+  for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
+    const src = buffer.getChannelData(ch);
+    const dst = new Float32Array(targetFrames);
+    dst.set(src.subarray(0, Math.min(src.length, targetFrames)), 0);
+    out.push(dst);
+  }
+  return createPlainAudioBuffer(out, buffer.sampleRate);
+}
 
 function shouldPlay(trackInfo: { muted: boolean; solo: boolean }, hasSoloedTracks: boolean): boolean {
   if (hasSoloedTracks) return trackInfo.solo;
@@ -847,7 +1325,7 @@ export function getOfflineTrackGain(volumeDb: number, muted: boolean): number {
  * Encode an AudioBuffer as a 16-bit PCM WAV file.
  * Returns the complete WAV file as an ArrayBuffer.
  */
-export function encodeWav(audioBuffer: AudioBuffer): ArrayBuffer {
+export function encodeWav(audioBuffer: AudioBufferLike): ArrayBuffer {
   const numChannels = audioBuffer.numberOfChannels;
   const sampleRate = audioBuffer.sampleRate;
   const numFrames = audioBuffer.length;
@@ -922,7 +1400,7 @@ function floatToInt16(sample: number): number {
  * Encode an AudioBuffer as MP3 using lamejs.
  * Returns an array of Int8Array chunks (suitable for Blob constructor).
  */
-export function encodeMp3(audioBuffer: AudioBuffer, kbps: number = 192): Uint8Array[] {
+export function encodeMp3(audioBuffer: AudioBufferLike, kbps: number = 192): Uint8Array[] {
   const numChannels = audioBuffer.numberOfChannels;
   const sampleRate = audioBuffer.sampleRate;
   const numFrames = audioBuffer.length;

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { MockBiquadFilter, MockGain, MockLimiter, MockCompressor, MockConvolver } from '../../test/mocks/tone';
-import { KGEQFX, KGReverbFX, KGLimiterFX, KGCompressorFX } from '../fx';
+import { MockBiquadFilter, MockGain, MockLimiter, MockCompressor, MockConvolver, MockFeedbackDelay, MockPingPongDelay } from '../../test/mocks/tone';
+import { KGEQFX, KGReverbFX, KGLimiterFX, KGCompressorFX, KGFilterFX, KGDelayFX } from '../fx';
 import { KGTrackFXChain } from './KGTrackFXChain';
 import { loadReverbIR, getReverbTailSeconds } from './reverbPresets';
 vi.mock('./reverbPresets', async importOriginal => ({
@@ -207,5 +207,46 @@ describe('track reverb lifecycle', () => {
     const hall = new KGReverbFX('hall', 1); const spring = new KGReverbFX('spring', .1);
     const dry = new KGReverbFX('plate', 0); const bypassed = new KGReverbFX('room', 1); bypassed.setEnabled(false);
     expect(getReverbTailSeconds([hall, spring, dry, bypassed])).toBeCloseTo(7.808001, 5);
+  });
+});
+
+describe('track filter and delay routing', () => {
+  beforeEach(() => {
+    MockBiquadFilter.mockClear();
+    MockGain.mockClear();
+    MockFeedbackDelay.mockClear();
+    MockPingPongDelay.mockClear();
+  });
+
+  it('routes KGFilterFX with dry/wet bypass and smooth cutoff updates', () => {
+    const chain = new KGTrackFXChain();
+    const filterFx = new KGFilterFX({ filterType: 'lowpass', frequencyHz: 1200, q: 2.5, wet: 0.75 });
+    chain.sync([filterFx], false);
+    const biquad = MockBiquadFilter.mock.results[0].value;
+    expect(biquad.type).toBe('lowpass');
+    expect(biquad.frequency.value).toBe(1200);
+    expect(biquad.Q.value).toBe(2.5);
+
+    filterFx.setParameters({ filterType: 'highpass', frequencyHz: 400 });
+    chain.sync([filterFx]);
+    expect(biquad.type).toBe('highpass');
+    expect(biquad.frequency.linearRampToValueAtTime).toHaveBeenLastCalledWith(400, 0.015);
+    chain.dispose();
+    expect(biquad.dispose).toHaveBeenCalledOnce();
+  });
+
+  it('routes KGDelayFX for pingpong and feedback modes and switches cleanly', () => {
+    const chain = new KGTrackFXChain();
+    const delayFx = new KGDelayFX({ delayType: 'pingpong', timeMs: 375, feedback: 0.4, wet: 0.3 });
+    chain.sync([delayFx], false);
+    expect(MockPingPongDelay).toHaveBeenCalledTimes(1);
+    expect(MockFeedbackDelay).not.toHaveBeenCalled();
+
+    delayFx.setParameters({ delayType: 'feedback', timeMs: 500 });
+    chain.sync([delayFx]);
+    expect(MockPingPongDelay.mock.results[0].value.dispose).toHaveBeenCalledOnce();
+    expect(MockFeedbackDelay).toHaveBeenCalledTimes(1);
+    chain.dispose();
+    expect(MockFeedbackDelay.mock.results[0].value.dispose).toHaveBeenCalledOnce();
   });
 });

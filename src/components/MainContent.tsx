@@ -9,6 +9,7 @@ import { KGMidiRegion } from '../core/region/KGMidiRegion';
 import { KGTrack } from '../core/track/KGTrack';
 import TrackInfoPanel from './track/TrackInfoPanel';
 import TrackGridPanel from './track/TrackGridPanel';
+import AdaptiveStemPreviewBar from './track/AdaptiveStemPreviewBar';
 import PianoRoll from './piano-roll/PianoRoll';
 import { Playhead, TrackCreateDialog } from './common';
 import { regionDeleteManager } from '../util/regionDeleteUtil';
@@ -442,6 +443,8 @@ const MainContent: React.FC<MainContentProps> = ({
           />
         </div>
       </div>
+
+      <AdaptiveStemPreviewBar />
 
       {showPianoRoll && (
         <PianoRoll

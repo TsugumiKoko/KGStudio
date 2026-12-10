@@ -27,7 +27,7 @@ const cases = [
 
 describe('advanced tick editor adapters', () => {
   it('replaces exactly 18 tools and leaves untimed and native tick implementations unwrapped', () => {
-    const shared = new Set(['update_todo_list', 'create_new_track', 'update_track', 'update_track_status', 'update_track_volume', 'update_track_pan', 'update_track_automation', 'remove_track_automation', 'delete_track']);
+    const shared = new Set(['update_todo_list', 'create_new_track', 'update_track', 'update_track_status', 'update_track_volume', 'update_track_pan', 'update_track_automation', 'remove_track_automation', 'delete_track', 'set_loop_range', 'update_track_stem_group', 'describe_instrument', 'read_track_fx', 'set_track_fx']);
     let replacements = 0;
     for (const name of Object.keys(AVAILABLE_TOOLS)) {
       const regular = createToolInstance(name, 'regular')!;

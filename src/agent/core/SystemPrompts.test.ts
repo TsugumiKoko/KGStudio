@@ -160,4 +160,12 @@ describe('SystemPrompts', () => {
     expect(rendered).toContain('Range');
     expect(rendered).toContain('- No selected music range.');
   });
+
+  it('appends saved custom project instructions (such as RTS_Project brief) into the system prompt', async () => {
+    configState.set('templates.custom_instructions', '# RTS_Project Adaptive Game BGM Brief');
+    const prompt = await SystemPrompts.getSystemPromptWithContext('prompts/system_advanced.md');
+
+    expect(prompt).toContain('ADDITIONAL INSTRUCTIONS');
+    expect(prompt).toContain('# RTS_Project Adaptive Game BGM Brief');
+  });
 });

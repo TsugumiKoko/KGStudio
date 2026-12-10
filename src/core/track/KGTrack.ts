@@ -1,6 +1,6 @@
 import instrumentImages from 'virtual:instrument-images';
 import { Expose, Transform, Type } from 'class-transformer';
-import { KGFX, KGEQFX, KGReverbFX, KGCompressorFX, KGLimiterFX, normalizeFXList } from '../fx';
+import { KGFX, KGEQFX, KGReverbFX, KGCompressorFX, KGLimiterFX, KGFilterFX, KGDelayFX, normalizeFXList } from '../fx';
 import { KGRegion } from '../region/KGRegion';
 import { KGMidiRegion } from '../region/KGMidiRegion';
 import { KGAudioRegion } from '../region/KGAudioRegion';
@@ -8,6 +8,7 @@ import { AUDIO_INTERFACE_CONSTANTS } from '../../constants/coreConstants';
 import { WithDefault } from '../../types/projectTypes';
 import { KGTrackAutomationPoint, type TrackAutomationType } from './KGTrackAutomationPoint';
 import { clampTrackAutomationValue } from '../../util/trackAutomationUtil';
+import { normalizeStemGroup } from '../../constants/stemConstants';
 
 // Track type enum
 export enum TrackType {
@@ -40,6 +41,9 @@ export class KGTrack {
   protected color?: string;
 
   @Expose()
+  protected stemGroup?: string;
+
+  @Expose()
   protected imageName?: string;
 
   @Expose()
@@ -65,6 +69,8 @@ export class KGTrack {
       { value: KGReverbFX, name: 'KGReverbFX' },
       { value: KGCompressorFX, name: 'KGCompressorFX' },
       { value: KGLimiterFX, name: 'KGLimiterFX' },
+      { value: KGFilterFX, name: 'KGFilterFX' },
+      { value: KGDelayFX, name: 'KGDelayFX' },
     ] },
     keepDiscriminatorProperty: true,
   })
@@ -157,6 +163,10 @@ export class KGTrack {
     return this.color;
   }
 
+  public getStemGroup(): string | undefined {
+    return this.stemGroup;
+  }
+
   public getMuted(): boolean {
     return this.muted;
   }
@@ -196,6 +206,10 @@ export class KGTrack {
 
   public setColor(color: string | undefined): void {
     this.color = color;
+  }
+
+  public setStemGroup(stemGroup: string | undefined): void {
+    this.stemGroup = normalizeStemGroup(stemGroup);
   }
 
   public setPan(pan: number): void {

@@ -184,6 +184,7 @@ export class DuplicateTrackCommand extends KGCommand {
 
     duplicate.setTrackIndex(trackIndex);
     duplicate.setColor(source.getColor());
+    duplicate.setStemGroup(source.getStemGroup());
     duplicate.setImageName(source.getImageName());
     duplicate.setMuted(source.getMuted());
     duplicate.setPan(source.getPan());

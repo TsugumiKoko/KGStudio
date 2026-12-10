@@ -6,6 +6,7 @@ import { useProjectStore } from '../stores/projectStore';
 import { clearChatHistoryAndUI } from '../util/chatUtil';
 import { getEffectiveAgentMode } from '../util/agentMode';
 import { isReservedProjectName, isValidProjectName, RESERVED_PROJECT_NAME } from '../util/projectNameUtil';
+import { createRtsBgmTemplateProject } from '../util/rtsProjectTemplate';
 import type { BridgeResult, BridgeTool } from './protocol';
 
 export interface McpToolEntry {
@@ -80,17 +81,41 @@ export const MCP_PROJECT_TOOLS: McpToolEntry[] = [
     async () => ({ success: true, result: await projectInfo() })),
   entry('list_projects', 'List saved, non-deleted projects in this browser profile and origin, with creation/update timestamps. Does not list arbitrary local files or unsaved projects.', true,
     async () => ({ success: true, result: { projects: (await KGProjectStorage.getInstance().listWithMeta()).filter(meta => !isReservedProjectName(meta.name)) } })),
-  entry('create_project', 'Create and activate a new unsaved project with the required unique name. Discards the current project\'s unsaved changes without confirmation. Untitled Project is reserved. Use save_project to persist the new project.', false,
-    async (args, check) => {
-      const name = requireName(args.name);
-      if (KGCore.instance().getCurrentProject().getName() === name || await KGProjectStorage.getInstance().exists(name)) throw new Error(`Project "${name}" already exists. Choose a different name or use open_project.`);
-      check();
-      const project = new KGProject(name);
-      project.setRightPanel(ConfigManager.instance().get('chatbox.default_open') ? 'musicAssistant' : null);
-      await activateProject(project, name, check);
-      unsavedProjects.add(project);
-      return { success: true, result: await projectInfo() };
-    }, true),
+  {
+    definition: {
+      name: 'create_project',
+      description: 'Create and activate a new unsaved project with the required unique name and optional template ("blank" or "rts_bgm" for a 4-layer adaptive RTS BGM starter). Discards the current project\'s unsaved changes without confirmation. Untitled Project is reserved. Use save_project to persist the new project.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          name: { type: 'string', description: 'Exact project name. Must be valid and cannot be the reserved name Untitled Project.' },
+          template: { type: 'string', description: 'Optional project template: "blank" (default) or "rts_bgm" (32-bar 120 BPM D minor 4-layer RTS Adaptive BGM starter).' },
+        },
+        required: ['name'],
+        additionalProperties: false,
+      },
+      annotations: { readOnlyHint: false },
+    },
+    execute: async (args, check) => {
+      try {
+        check();
+        const name = requireName(args.name);
+        const template = args.template === undefined ? 'blank' : String(args.template).trim().toLowerCase();
+        if (template !== 'blank' && template !== 'rts_bgm') {
+          throw new Error('Invalid template. Use "blank" or "rts_bgm".');
+        }
+        if (KGCore.instance().getCurrentProject().getName() === name || await KGProjectStorage.getInstance().exists(name)) throw new Error(`Project "${name}" already exists. Choose a different name or use open_project.`);
+        check();
+        const project = template === 'rts_bgm' ? createRtsBgmTemplateProject(name) : new KGProject(name);
+        project.setRightPanel(ConfigManager.instance().get('chatbox.default_open') ? 'musicAssistant' : null);
+        await activateProject(project, name, check);
+        unsavedProjects.add(project);
+        return { success: true, result: await projectInfo() };
+      } catch (error) {
+        return { success: false, result: error instanceof Error ? error.message : String(error) };
+      }
+    },
+  },
   entry('save_project', 'Save the current project using exactly its current name. Does not rename or generate a name. Returns an error for the reserved Untitled Project or a conflicting project. Saves to this browser\'s OPFS.', false,
     async (_args, check) => {
       const core = KGCore.instance();

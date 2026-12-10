@@ -1,6 +1,7 @@
 import * as Tone from 'tone';
-import { KGEQFX, KGLimiterFX, KGCompressorFX, KGReverbFX, type KGFX } from '../fx';
+import { KGEQFX, KGLimiterFX, KGCompressorFX, KGReverbFX, KGFilterFX, KGDelayFX, type KGFX } from '../fx';
 import type { ReverbType } from '../fx/KGReverbFX';
+import type { DelayType } from '../fx/KGDelayFX';
 import { loadReverbIR } from './reverbPresets';
 import { createLimiterMonitor, loadLimiterMeter, type LimiterLevel, type LimiterMonitor } from './limiterPeakMonitor';
 
@@ -10,9 +11,9 @@ export interface EQSpectrumReader {
   dispose(): void;
 }
 
-type SupportedFX = KGEQFX | KGLimiterFX | KGCompressorFX | KGReverbFX;
+type SupportedFX = KGEQFX | KGLimiterFX | KGCompressorFX | KGReverbFX | KGFilterFX | KGDelayFX;
 interface RuntimeFX {
-  type: 'eq' | 'limiter' | 'compressor' | 'reverb';
+  type: 'eq' | 'limiter' | 'compressor' | 'reverb' | 'filter' | 'delay';
   input: Tone.ToneAudioNode;
   output: Tone.ToneAudioNode;
   nodes: Tone.ToneAudioNode[];
@@ -28,8 +29,12 @@ function disposeStage(stage: RuntimeFX): void {
   else stage.nodes.forEach(node => node.dispose());
 }
 
+type RampedAudioParam =
+  | Tone.Param<'frequency' | 'number' | 'decibels' | 'gain' | 'time' | 'positive' | 'normalRange'>
+  | Tone.Signal<'time' | 'normalRange'>;
+
 /** Short ramps avoid abrupt parameter changes during playback. */
-function setParameter(param: Tone.Param<'frequency' | 'number' | 'decibels' | 'gain' | 'time' | 'positive'>, value: number, smooth: boolean): void {
+function setParameter(param: RampedAudioParam, value: number, smooth: boolean): void {
   if (smooth) {
     const now = param.context.now();
     // Tone's generic dB ramps assume amplitude conversion. Native filter gain
@@ -204,6 +209,105 @@ function createReverb(context: Tone.BaseContext): RuntimeFX {
   };
 }
 
+function createFilter(effect: KGFilterFX, context: Tone.BaseContext): RuntimeFX {
+  const input = new Tone.Gain({ context, gain: 1 });
+  const output = new Tone.Gain({ context, gain: 1 });
+  const dry = new Tone.Gain({ context, gain: 0 });
+  const wet = new Tone.Gain({ context, gain: 1 });
+  const initial = effect.getParameters();
+  const filter = new Tone.BiquadFilter({
+    context,
+    type: initial.filterType,
+    frequency: Math.min(initial.frequencyHz, context.sampleRate / 2 - 1),
+    Q: initial.q,
+  });
+  input.connect(dry);
+  dry.connect(output);
+  input.connect(filter);
+  filter.connect(wet);
+  wet.connect(output);
+
+  return {
+    type: 'filter',
+    input,
+    output,
+    nodes: [input, output, dry, wet, filter],
+    update(nextEffect, smooth) {
+      if (!(nextEffect instanceof KGFilterFX)) return;
+      const { filterType, frequencyHz, q, wet: mix } = nextEffect.getParameters();
+      if (filter.type !== filterType) {
+        filter.type = filterType;
+      }
+      const clampedFreq = Math.min(frequencyHz, context.sampleRate / 2 - 1);
+      setParameter(filter.frequency, clampedFreq, smooth);
+      setParameter(filter.Q, q, smooth);
+      const effectiveWet = nextEffect.getEnabled() ? mix : 0;
+      setParameter(dry.gain, 1 - effectiveWet, smooth);
+      setParameter(wet.gain, effectiveWet, smooth);
+    },
+  };
+}
+
+function createDelay(effect: KGDelayFX, context: Tone.BaseContext): RuntimeFX {
+  const input = new Tone.Gain({ context, gain: 1 });
+  const output = new Tone.Gain({ context, gain: 1 });
+  const dry = new Tone.Gain({ context, gain: 1 });
+  const wet = new Tone.Gain({ context, gain: 0 });
+  input.connect(dry);
+  dry.connect(output);
+
+  const initial = effect.getParameters();
+  let currentType: DelayType = initial.delayType;
+  let delayNode: Tone.FeedbackDelay | Tone.PingPongDelay = buildDelayNode(currentType, initial.timeMs / 1000, initial.feedback, context);
+  input.connect(delayNode);
+  delayNode.connect(wet);
+  wet.connect(output);
+
+  const nodes: Tone.ToneAudioNode[] = [input, output, dry, wet, delayNode];
+
+  return {
+    type: 'delay',
+    input,
+    output,
+    nodes,
+    update(nextEffect, smooth) {
+      if (!(nextEffect instanceof KGDelayFX)) return;
+      const { delayType, timeMs, feedback, wet: mix } = nextEffect.getParameters();
+      const timeSec = Math.max(0.01, Math.min(2, timeMs / 1000));
+      if (delayType !== currentType) {
+        input.disconnect(delayNode);
+        delayNode.disconnect(wet);
+        delayNode.dispose();
+        const oldIdx = nodes.indexOf(delayNode);
+        if (oldIdx >= 0) nodes.splice(oldIdx, 1);
+        currentType = delayType;
+        delayNode = buildDelayNode(currentType, timeSec, feedback, context);
+        nodes.push(delayNode);
+        input.connect(delayNode);
+        delayNode.connect(wet);
+      } else {
+        setParameter(delayNode.delayTime, timeSec, smooth);
+        setParameter(delayNode.feedback, feedback, smooth);
+      }
+      const effectiveWet = nextEffect.getEnabled() ? mix : 0;
+      setParameter(dry.gain, 1 - effectiveWet, smooth);
+      setParameter(wet.gain, effectiveWet, smooth);
+    },
+  };
+}
+
+function buildDelayNode(
+  type: DelayType,
+  delayTimeSec: number,
+  feedback: number,
+  context: Tone.BaseContext,
+): Tone.FeedbackDelay | Tone.PingPongDelay {
+  if (type === 'pingpong') {
+    return new Tone.PingPongDelay({ context, delayTime: delayTimeSec, feedback, maxDelay: 2.1, wet: 1 });
+  }
+  return new Tone.FeedbackDelay({ context, delayTime: delayTimeSec, feedback, maxDelay: 2.1, wet: 1 });
+}
+
 /** Stable track output, with independent processing nodes for each FX instance. */
 export class KGTrackFXChain {
   readonly input = new Tone.Gain(1);
@@ -269,7 +373,7 @@ export class KGTrackFXChain {
 
   sync(effects: readonly KGFX[], smooth = true): void {
     const supported = effects.filter((effect): effect is SupportedFX =>
-      effect instanceof KGEQFX || effect instanceof KGLimiterFX || effect instanceof KGCompressorFX || effect instanceof KGReverbFX);
+      effect instanceof KGEQFX || effect instanceof KGLimiterFX || effect instanceof KGCompressorFX || effect instanceof KGReverbFX || effect instanceof KGFilterFX || effect instanceof KGDelayFX);
     const order = supported.map(effect => effect.getId());
     let replaced = false;
     for (const effect of supported) {
@@ -285,7 +389,10 @@ export class KGTrackFXChain {
       if (!stage) {
         stage = effect instanceof KGEQFX ? createEQ(effect, this.input.context)
           : effect instanceof KGLimiterFX ? createLimiter(this.input.context)
-          : effect instanceof KGReverbFX ? createReverb(this.input.context) : createCompressor(this.input.context);
+          : effect instanceof KGReverbFX ? createReverb(this.input.context)
+          : effect instanceof KGFilterFX ? createFilter(effect, this.input.context)
+          : effect instanceof KGDelayFX ? createDelay(effect, this.input.context)
+          : createCompressor(this.input.context);
         this.stages.set(effect.getId(), stage);
       }
       stage.update(effect, smooth && !isNew);

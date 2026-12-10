@@ -129,6 +129,48 @@ export const MockConvolver = vi.fn().mockImplementation((options: { url?: AudioB
   buffer: options.url, connect: vi.fn(), disconnect: vi.fn(), dispose: vi.fn(),
 }));
 
+const makeParam = (initial = 0) => ({
+  value: initial,
+  context: { now: () => 0 },
+  cancelAndHoldAtTime: vi.fn(),
+  setValueAtTime: vi.fn(),
+  linearRampToValueAtTime: vi.fn(),
+  rampTo: vi.fn(),
+});
+
+export const MockFeedbackDelay = vi.fn().mockImplementation((options: { delayTime?: number; feedback?: number; wet?: number } = {}) => ({
+  delayTime: makeParam(options.delayTime ?? 0.25),
+  feedback: makeParam(options.feedback ?? 0.3),
+  wet: makeParam(options.wet ?? 1),
+  connect: vi.fn(), disconnect: vi.fn(), dispose: vi.fn(),
+}));
+
+export const MockPingPongDelay = vi.fn().mockImplementation((options: { delayTime?: number; feedback?: number; wet?: number } = {}) => ({
+  delayTime: makeParam(options.delayTime ?? 0.25),
+  feedback: makeParam(options.feedback ?? 0.3),
+  wet: makeParam(options.wet ?? 1),
+  connect: vi.fn(), disconnect: vi.fn(), dispose: vi.fn(),
+}));
+
+export const MockVolume = vi.fn().mockImplementation((options?: { volume?: number } | number) => ({
+  volume: makeParam(typeof options === 'number' ? options : (options?.volume ?? 0)),
+  connect: vi.fn(), disconnect: vi.fn(), toDestination: vi.fn(), dispose: vi.fn(),
+}));
+
+export const MockPolySynth = vi.fn().mockImplementation(() => ({
+  volume: makeParam(0),
+  triggerAttackRelease: vi.fn(),
+  triggerAttack: vi.fn(),
+  triggerRelease: vi.fn(),
+  releaseAll: vi.fn(),
+  set: vi.fn(),
+  connect: vi.fn(), disconnect: vi.fn(), toDestination: vi.fn(), dispose: vi.fn(),
+}));
+
+export const MockSynth = vi.fn();
+export const MockMonoSynth = vi.fn();
+export const MockFMSynth = vi.fn();
+
 // Mock Panner node
 export const MockPanner = vi.fn().mockImplementation((initialValue: number = 0) => ({
   pan: {
@@ -163,6 +205,13 @@ export const ToneMock = {
   Limiter: MockLimiter,
   Compressor: MockCompressor,
   Convolver: MockConvolver,
+  FeedbackDelay: MockFeedbackDelay,
+  PingPongDelay: MockPingPongDelay,
+  Volume: MockVolume,
+  PolySynth: MockPolySynth,
+  Synth: MockSynth,
+  MonoSynth: MockMonoSynth,
+  FMSynth: MockFMSynth,
   Panner: MockPanner,
   Meter: MockMeter,
   

@@ -23,6 +23,7 @@ export interface TrackUpdateProperties {
   muted?: boolean;
   solo?: boolean;
   color?: string | null;
+  stemGroup?: string | null;
   noTranspose?: boolean;
 }
 
@@ -70,6 +71,7 @@ export class UpdateTrackCommand extends KGCommand {
       muted: this.targetTrack.getMuted(),
       solo: this.targetTrack.getSolo(),
       color: this.targetTrack.getColor(),
+      stemGroup: this.targetTrack.getStemGroup(),
     };
 
     // Store original instrument if it's a MIDI track
@@ -201,6 +203,16 @@ export class UpdateTrackCommand extends KGCommand {
 
       this.changedProperties.add('color');
       updatedProperties.push(`color: ${originalColor ?? 'none'} → ${newColor}`);
+    }
+
+    if ('stemGroup' in this.newProperties) {
+      const originalStemGroup = this.originalProperties.stemGroup ?? undefined;
+      this.targetTrack.setStemGroup(this.newProperties.stemGroup ?? undefined);
+      const nextStemGroup = this.targetTrack.getStemGroup();
+      if (nextStemGroup !== originalStemGroup) {
+        this.changedProperties.add('stemGroup');
+        updatedProperties.push(`stemGroup: ${originalStemGroup ?? 'none'} → ${nextStemGroup ?? 'none'}`);
+      }
     }
 
     if (updatedProperties.length > 0) {
@@ -349,6 +361,11 @@ export class UpdateTrackCommand extends KGCommand {
       restoredProperties.push(`color: ${this.originalProperties.color ?? 'none'}`);
     }
 
+    if (this.changedProperties.has('stemGroup')) {
+      this.targetTrack.setStemGroup(this.originalProperties.stemGroup ?? undefined);
+      restoredProperties.push(`stemGroup: ${this.originalProperties.stemGroup ?? 'none'}`);
+    }
+
     console.log(`Restored track ${this.trackId}: ${restoredProperties.join(', ')}`);
   }
 
@@ -380,6 +397,9 @@ export class UpdateTrackCommand extends KGCommand {
     }
     if ('color' in this.newProperties) {
       updatedProps.push('color');
+    }
+    if ('stemGroup' in this.newProperties) {
+      updatedProps.push('stem group');
     }
     if (this.newProperties.noTranspose !== undefined) {
       updatedProps.push('no transpose');

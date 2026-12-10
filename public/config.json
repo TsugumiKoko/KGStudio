@@ -151,6 +151,18 @@
             "limiter": {
                 "inputGainDb": 0,
                 "thresholdDb": -1
+            },
+            "filter": {
+                "filterType": "lowpass",
+                "frequencyHz": 1800,
+                "q": 1.0,
+                "wet": 1.0
+            },
+            "delay": {
+                "delayType": "pingpong",
+                "timeMs": 375,
+                "feedback": 0.38,
+                "wet": 0.28
             }
         }
     },

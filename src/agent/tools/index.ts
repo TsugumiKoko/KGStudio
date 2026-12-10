@@ -39,6 +39,10 @@ import { RemoveTrackAutomationTool } from './RemoveTrackAutomationTool';
 import { UpdateTrackAutomationTool } from './UpdateTrackAutomationTool';
 import { UpdateTrackPanTool } from './UpdateTrackPanTool';
 import { DeleteTrackTool } from './DeleteTrackTool';
+import { SetLoopRangeTool } from './SetLoopRangeTool';
+import { UpdateTrackStemGroupTool } from './UpdateTrackStemGroupTool';
+import { DescribeInstrumentTool } from './DescribeInstrumentTool';
+import { ReadTrackFxTool, SetTrackFxTool } from './TrackFxTools';
 
 export {
   AddNotesTool,
@@ -70,6 +74,11 @@ export {
   UpdateTrackAutomationTool,
   RemoveTrackAutomationTool,
   DeleteTrackTool,
+  SetLoopRangeTool,
+  UpdateTrackStemGroupTool,
+  DescribeInstrumentTool,
+  ReadTrackFxTool,
+  SetTrackFxTool,
 };
 
 // Tool registry for easy access
@@ -101,6 +110,11 @@ export const AVAILABLE_TOOLS = {
   update_track_automation: UpdateTrackAutomationTool,
   remove_track_automation: RemoveTrackAutomationTool,
   delete_track: DeleteTrackTool,
+  set_loop_range: SetLoopRangeTool,
+  update_track_stem_group: UpdateTrackStemGroupTool,
+  describe_instrument: DescribeInstrumentTool,
+  read_track_fx: ReadTrackFxTool,
+  set_track_fx: SetTrackFxTool,
 } as const;
 
 export type ToolName = keyof typeof AVAILABLE_TOOLS;
@@ -131,5 +145,7 @@ export const createToolInstance = (toolName: string, mode: AgentMode = 'regular'
   }
   const ToolClass = AVAILABLE_TOOLS[toolName as ToolName];
   const tool = new ToolClass();
-  return mode === 'advanced' && TICK_EDITOR_NAMES.has(toolName) ? new AdvancedTickEditorTool(tool) : tool;
+  return mode === 'advanced' && TICK_EDITOR_NAMES.has(toolName)
+    ? new AdvancedTickEditorTool(tool as BaseTool<string>)
+    : (tool as BaseTool<ToolPayload>);
 };

@@ -139,6 +139,7 @@ export const INSTRUMENT_GROUPS = {
     WOODWIND: "Woodwind",
     PERCUSSION_KIT: "Percussion Kit",
     SYNTH: "Synthesizer",
+    NATIVE_SYNTH: "Sci-Fi Synths (Native)",
 };
 
 export const FLUIDR3_INSTRUMENT_MAP: {
@@ -235,6 +236,14 @@ export const FLUIDR3_INSTRUMENT_MAP: {
     fx_6_goblins: { displayName: "FX 6 (goblins)", midiInstrument: 102, image: "synth.png", group: "SYNTH", pitchRange: [21, 108] },
     fx_7_echoes: { displayName: "FX 7 (echoes)", midiInstrument: 103, image: "synth.png", group: "SYNTH", pitchRange: [21, 108] },
     fx_8_scifi: { displayName: "FX 8 (sci-fi)", midiInstrument: 104, image: "synth.png", group: "SYNTH", pitchRange: [21, 108] },
+
+    // group: native sci-fi synths (Tone.js real-time & offline engine)
+    scifi_sub_pulse: { displayName: "Sci-Fi Sub Pulse", midiInstrument: 39, image: "synth.png", group: "NATIVE_SYNTH", pitchRange: [24, 72] },
+    rune_crystal_pluck: { displayName: "Rune Crystal Pluck", midiInstrument: 99, image: "synth.png", group: "NATIVE_SYNTH", pitchRange: [48, 108] },
+    dark_hologram_pad: { displayName: "Dark Hologram Pad", midiInstrument: 95, image: "synth.png", group: "NATIVE_SYNTH", pitchRange: [36, 96] },
+    cyber_arp_lead: { displayName: "Cyber Arp Lead", midiInstrument: 82, image: "synth.png", group: "NATIVE_SYNTH", pitchRange: [36, 103] },
+    titan_brass_synth: { displayName: "Titan Brass Synth", midiInstrument: 63, image: "synth.png", group: "NATIVE_SYNTH", pitchRange: [28, 84] },
+    behemoth_drone_bass: { displayName: "Behemoth Drone Bass", midiInstrument: 40, image: "synth.png", group: "NATIVE_SYNTH", pitchRange: [24, 67] },
 };
 
 // In case if we need to do sanity check:

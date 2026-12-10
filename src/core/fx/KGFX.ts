@@ -2,7 +2,7 @@ import { Expose, Transform } from 'class-transformer';
 import { FXBoolean } from './fxValidation';
 import { getFXDefaults } from './fxDefaults';
 
-export type FXType = 'eq' | 'reverb' | 'compressor' | 'limiter';
+export type FXType = 'eq' | 'reverb' | 'compressor' | 'limiter' | 'filter' | 'delay';
 
 /** Persisted effect settings only. Audio nodes and UI state live elsewhere. */
 export abstract class KGFX {

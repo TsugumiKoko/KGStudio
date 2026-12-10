@@ -23,6 +23,8 @@ describe('FX factory defaults from config.json', () => {
       reverb: { reverbType: 'room', wet: .6 },
       compressor: { thresholdDb: -30, ratio: 8, attackMs: 15, releaseMs: 250, gainDb: 3 },
       limiter: { thresholdDb: -2, inputGainDb: 4 },
+      filter: { filterType: 'highpass', frequencyHz: 600, q: 2.2, wet: 0.9 },
+      delay: { delayType: 'feedback', timeMs: 250, feedback: 0.5, wet: 0.35 },
     };
     getDefaults.mockReturnValue(factory(defaults));
     expect(new KGEQFX().getBands()).toEqual(defaults.eq.bands);

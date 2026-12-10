@@ -1,13 +1,14 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { TbX } from 'react-icons/tb';
+import { TbWaveSine, TbRepeat, TbX } from 'react-icons/tb';
 import { useI18n } from '../../i18n/useI18n';
 import type { FxType } from './fxPreviewState';
 import '../common/DialogProvider.css';
 import '../common/TrackCreateDialog.css';
 import './AddFxDialog.css';
 
-const TYPES: FxType[] = ['eq', 'reverb', 'compressor', 'limiter'];
+const TYPES: FxType[] = ['eq', 'filter', 'delay', 'reverb', 'compressor', 'limiter'];
+const IMAGE_FX_TYPES = new Set<FxType>(['eq', 'reverb', 'compressor', 'limiter']);
 
 export default function AddFxDialog({ onCancel, onAdd }: {
   onCancel: () => void; onAdd: (type: FxType) => void;
@@ -51,7 +52,13 @@ export default function AddFxDialog({ onCancel, onAdd }: {
           {TYPES.map(type => (
             <button key={type} type="button" className={`track-create-option fx-create-option${selected === type ? ' selected' : ''}`}
               aria-pressed={selected === type} onClick={() => setSelected(type)}>
-              <img src={`${import.meta.env.BASE_URL}resources/fx/${type}.png`} alt="" draggable={false} />
+              {IMAGE_FX_TYPES.has(type) ? (
+                <img src={`${import.meta.env.BASE_URL}resources/fx/${type}.png`} alt="" draggable={false} />
+              ) : type === 'filter' ? (
+                <div className="fx-create-icon-box"><TbWaveSine size={64} aria-hidden="true" style={{ color: '#60a5fa' }} /></div>
+              ) : (
+                <div className="fx-create-icon-box"><TbRepeat size={64} aria-hidden="true" style={{ color: '#a78bfa' }} /></div>
+              )}
               <span className="track-create-option-label">{t(`fx.${type}.title`)}</span>
             </button>
           ))}

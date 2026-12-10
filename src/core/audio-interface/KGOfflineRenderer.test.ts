@@ -393,4 +393,62 @@ describe('renderToBuffer bounce range', () => {
 
     expect(offlineMock).toHaveBeenCalledWith(expect.any(Function), 32, 2, 44100);
   });
+
+  it('wraps tail additively onto loop start in seamless_wrap mode', async () => {
+    const sampleRate = 1000;
+    const bodySeconds = 2; // 1 bar at 120 BPM = 2s -> 2000 frames
+    const totalFrames = 2500; // +0.5s tail
+    const left = new Float32Array(totalFrames);
+    const right = new Float32Array(totalFrames);
+    left[0] = 0.2;
+    left[2000] = 0.1; // tail sample 0 should wrap to frame 0
+    right[1] = 0.3;
+    right[2001] = 0.15;
+
+    offlineMock.mockResolvedValue({
+      duration: totalFrames / sampleRate,
+      numberOfChannels: 2,
+      get: () => createMockAudioBuffer({ numberOfChannels: 2, sampleRate, length: totalFrames }, [left, right]),
+    });
+
+    const project = createMockProject({ bpm: 120, tracks: [] });
+    project.setIsLooping(true);
+    project.setLoopingRange([0, 0]);
+
+    const { buffer, meta } = await KGOfflineRenderer.instance().renderProcessedAudio(project, {
+      sampleRate,
+      rangeMode: 'custom',
+      customBarRange: [0, 0],
+      tailSeconds: 0.5,
+      loopExportMode: 'seamless_wrap',
+    });
+
+    expect(buffer.length).toBe(bodySeconds * sampleRate);
+    expect(buffer.getChannelData(0)[0]).toBeCloseTo(0.3, 6);
+    expect(buffer.getChannelData(1)[1]).toBeCloseTo(0.45, 6);
+    expect(meta.seamlessLoop).toBe(true);
+    expect(meta.barCount).toBe(1);
+    expect(meta.beatCount).toBe(4);
+  });
+
+  it('downmixes to mono when channels=1 is requested in renderProcessedAudio', async () => {
+    const left = new Float32Array([0.6, -0.2]);
+    const right = new Float32Array([0.2, 0.2]);
+    offlineMock.mockResolvedValue({
+      duration: 2 / 44100,
+      numberOfChannels: 2,
+      get: () => createMockAudioBuffer({ numberOfChannels: 2, sampleRate: 44100, length: 2 }, [left, right]),
+    });
+
+    const project = createMockProject({ bpm: 120, tracks: [] });
+    const { buffer, meta } = await KGOfflineRenderer.instance().renderProcessedAudio(project, {
+      channels: 1,
+      tailSeconds: 0,
+    });
+
+    expect(buffer.numberOfChannels).toBe(1);
+    expect(buffer.getChannelData(0)[0]).toBeCloseTo(0.4, 6);
+    expect(buffer.getChannelData(0)[1]).toBeCloseTo(0.0, 6);
+    expect(meta.channels).toBe(1);
+  });
 });

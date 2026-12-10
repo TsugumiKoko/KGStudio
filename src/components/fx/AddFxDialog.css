@@ -1,6 +1,7 @@
 .fx-create-dialog-modal { max-height: calc(100vh - 40px); overflow-y: auto; }
 .fx-create-option { padding: 14px 12px; gap: 10px; }
 .fx-create-option img { width: 128px; height: 112px; object-fit: contain; }
+.fx-create-icon-box { width: 128px; height: 112px; display: flex; align-items: center; justify-content: center; }
 .fx-create-option .track-create-option-label { font-size: 16px; }
 .fx-create-option:focus-visible { outline: 2px solid #5a9fd4; outline-offset: 2px; }
 .fx-add-button {

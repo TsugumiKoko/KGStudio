@@ -1,4 +1,4 @@
-import { KGEQFX, KGReverbFX, KGCompressorFX, KGLimiterFX, type KGFX } from '../../core/fx';
+import { KGEQFX, KGReverbFX, KGCompressorFX, KGLimiterFX, KGFilterFX, KGDelayFX, type KGFX } from '../../core/fx';
 import type { I18nContextValue } from '../../i18n/types';
 
 export function fxParameterSummary(effect: KGFX, t: I18nContextValue['t']): string {
@@ -19,6 +19,13 @@ export function fxParameterSummary(effect: KGFX, t: I18nContextValue['t']): stri
   } else if (effect instanceof KGLimiterFX) {
     const p = effect.getParameters();
     fields.push(field('fx.limiter.inputGain', db(p.inputGainDb)), field('fx.limiter.threshold', db(p.thresholdDb)));
+  } else if (effect instanceof KGFilterFX) {
+    const p = effect.getParameters();
+    const freq = p.frequencyHz >= 1000 ? `${(p.frequencyHz / 1000).toFixed(2)} kHz` : `${Math.round(p.frequencyHz)} Hz`;
+    fields.push(field('fx.filter.type', t(`fx.filter.type.${p.filterType}`)), field('fx.filter.cutoff', freq), field('fx.filter.resonance', p.q.toFixed(2)), field('fx.filter.mix', `${Math.round(p.wet * 100)}%`));
+  } else if (effect instanceof KGDelayFX) {
+    const p = effect.getParameters();
+    fields.push(field('fx.delay.type', t(`fx.delay.type.${p.delayType}`)), field('fx.delay.time', `${Math.round(p.timeMs)} ms`), field('fx.delay.feedback', `${Math.round(p.feedback * 100)}%`), field('fx.delay.mix', `${Math.round(p.wet * 100)}%`));
   }
   return fields.join(' · ');
 }

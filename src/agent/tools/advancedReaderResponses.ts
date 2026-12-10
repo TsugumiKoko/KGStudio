@@ -55,17 +55,23 @@ export const ADVANCED_LIST_ALL_AVAILABLE_INSTRUMENTS_RESPONSE_EXAMPLE = {
 };
 
 export const ADVANCED_LIST_ALL_TRACKS_RESPONSE_SCHEMA = responseSchema(object({
-  tracks: { type: 'array', description: 'MIDI tracks in project order. Empty when no MIDI tracks exist.', items: object({
-    track_id: { type: 'integer' },
-    track_name: { type: 'string' },
-    instrument: { type: 'string', description: 'English instrument display name, or the stored key if unknown.' },
-    volume: { type: 'number', description: 'Stored mixer volume in dB, without evaluating automation.' },
-    pan: { type: 'number', minimum: -1, maximum: 1, description: 'Stored mixer pan: -1 left, 0 center, 1 right. Automation is not evaluated.' },
-    status: object({
-      mute: { type: 'boolean', description: 'Explicit track mute flag.' },
-      solo: { type: 'boolean', description: 'Explicit track solo flag.' },
-    }),
-  }) },
+  tracks: { type: 'array', description: 'MIDI tracks in project order. Empty when no MIDI tracks exist.', items: {
+    type: 'object',
+    properties: {
+      track_id: { type: 'integer' },
+      track_name: { type: 'string' },
+      instrument: { type: 'string', description: 'English instrument display name, or the stored key if unknown.' },
+      volume: { type: 'number', description: 'Stored mixer volume in dB, without evaluating automation.' },
+      pan: { type: 'number', minimum: -1, maximum: 1, description: 'Stored mixer pan: -1 left, 0 center, 1 right. Automation is not evaluated.' },
+      status: object({
+        mute: { type: 'boolean', description: 'Explicit track mute flag.' },
+        solo: { type: 'boolean', description: 'Explicit track solo flag.' },
+      }),
+      stem_group: { type: 'string', description: 'Optional adaptive BGM stem group label when assigned.' },
+    },
+    required: ['track_id', 'track_name', 'instrument', 'volume', 'pan', 'status'],
+    additionalProperties: false,
+  } },
 }));
 
 export const ADVANCED_LIST_ALL_TRACKS_RESPONSE_EXAMPLE = {

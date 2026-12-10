@@ -114,4 +114,12 @@ describe('MCP-only project tools', () => {
     expect(await call('create_project', { name: 'Stale' }, check)).toMatchObject({ success: false, result: 'MCP disabled' });
     expect(state.load).not.toHaveBeenCalled();
   });
+
+  it('creates an rts_bgm template project via MCP create_project', async () => {
+    const created = await call('create_project', { name: 'RTS_Demo_BGM', template: 'rts_bgm' });
+    expect(created).toMatchObject({
+      success: true,
+      result: { name: 'RTS_Demo_BGM', bpm: 120, key_signature: 'D minor', max_bars: 32, track_count: 8 },
+    });
+  });
 });

@@ -63,6 +63,13 @@ interface PrerollMidiEvent {
   ignoreSolo: boolean;
 }
 
+export interface MasterLevelSnapshot {
+  peakLDb: number;
+  peakRDb: number;
+  rmsDb: number;
+  clipped: boolean;
+}
+
 /**
  * KGAudioInterface - Audio engine interface for the DAW
  * Implements the singleton pattern for global audio management
@@ -107,6 +114,12 @@ export class KGAudioInterface {
 
   // Master volume control
   private masterGain: Tone.Gain | null = null;
+  private masterSplitter: Tone.Split | null = null;
+  private masterAnalyserL: AnalyserNode | null = null;
+  private masterAnalyserR: AnalyserNode | null = null;
+  private masterMeterBufL: Float32Array<ArrayBuffer> | null = null;
+  private masterMeterBufR: Float32Array<ArrayBuffer> | null = null;
+  private activeStemPreviewGroups: Set<string> | null = null;
 
   // Audio capture for screen sharing
   private captureDestination: MediaStreamAudioDestinationNode | null = null;
@@ -149,6 +162,7 @@ export class KGAudioInterface {
 
       // Set up master gain for volume control
       this.masterGain = new Tone.Gain(this.masterVolume).toDestination();
+      this.setupMasterMeterTap();
 
       // Configure transport settings
       Tone.Transport.bpm.value = TIME_CONSTANTS.DEFAULT_BPM; // Default BPM
@@ -214,7 +228,8 @@ export class KGAudioInterface {
       });
       this.trackAudioPlayerBuses.clear();
       
-      // Dispose master gain
+      // Dispose master meter tap & master gain
+      this.disposeMasterMeterTap();
       if (this.masterGain) {
         this.masterGain.dispose();
         this.masterGain = null;
@@ -286,6 +301,9 @@ export class KGAudioInterface {
       
       // Store the audio bus
       this.trackAudioBuses.set(trackId, audioBus);
+      if (track) {
+        audioBus.setPreviewGain?.(this.resolvePreviewGainForTrack(track), 0);
+      }
       
       console.log(`Created audio bus for track ${trackId} with ${instrumentType}`);
     } catch (error) {
@@ -342,6 +360,9 @@ export class KGAudioInterface {
       }
 
       this.trackAudioPlayerBuses.set(trackId, playerBus);
+      if (track) {
+        playerBus.setPreviewGain?.(this.resolvePreviewGainForTrack(track), 0);
+      }
       console.log(`Created audio player bus for track ${trackId}`);
     } catch (error) {
       console.error(`Failed to create audio player bus for track ${trackId}:`, error);
@@ -1494,6 +1515,100 @@ export class KGAudioInterface {
     } catch (error) {
       console.error('Error setting master volume:', error);
     }
+  }
+
+  /**
+   * Non-destructively preview adaptive vertical BGM layers by smoothly ramping
+   * per-track preview gain without modifying user track volume/mute/solo state.
+   */
+  public setAdaptivePreviewGroups(activeGroups: readonly string[] | null, fadeSeconds = 0.25): void {
+    this.activeStemPreviewGroups = activeGroups ? new Set(activeGroups) : null;
+    this.syncAdaptivePreviewGains(fadeSeconds);
+  }
+
+  public syncAdaptivePreviewGains(fadeSeconds = 0): void {
+    const project = KGCore.instance().getCurrentProject();
+    for (const track of project.getTracks()) {
+      const trackId = track.getId().toString();
+      const targetGain = this.resolvePreviewGainForTrack(track);
+      this.trackAudioBuses.get(trackId)?.setPreviewGain?.(targetGain, fadeSeconds);
+      this.trackAudioPlayerBuses.get(trackId)?.setPreviewGain?.(targetGain, fadeSeconds);
+    }
+  }
+
+  private resolvePreviewGainForTrack(track: KGTrack): number {
+    if (!this.activeStemPreviewGroups) return 1;
+    const stemGroup = track.getStemGroup();
+    if (!stemGroup) return 1;
+    return this.activeStemPreviewGroups.has(stemGroup) ? 1 : 0;
+  }
+
+  private setupMasterMeterTap(): void {
+    this.disposeMasterMeterTap();
+    if (!this.masterGain) return;
+    try {
+      const ctx = Tone.getContext() as unknown as { createAnalyser?: () => AnalyserNode };
+      if (typeof ctx.createAnalyser !== 'function' || typeof Tone.Split !== 'function') return;
+      const splitter = new Tone.Split(2);
+      const analyserL = ctx.createAnalyser();
+      const analyserR = ctx.createAnalyser();
+      analyserL.fftSize = 1024;
+      analyserR.fftSize = 1024;
+      this.masterGain.connect(splitter);
+      splitter.connect(analyserL, 0, 0);
+      splitter.connect(analyserR, 1, 0);
+      this.masterSplitter = splitter;
+      this.masterAnalyserL = analyserL;
+      this.masterAnalyserR = analyserR;
+      this.masterMeterBufL = new Float32Array(new ArrayBuffer(analyserL.fftSize * 4));
+      this.masterMeterBufR = new Float32Array(new ArrayBuffer(analyserR.fftSize * 4));
+    } catch {
+      this.disposeMasterMeterTap();
+    }
+  }
+
+  private disposeMasterMeterTap(): void {
+    try { this.masterSplitter?.dispose(); } catch { /* ignore */ }
+    try { this.masterAnalyserL?.disconnect(); } catch { /* ignore */ }
+    try { this.masterAnalyserR?.disconnect(); } catch { /* ignore */ }
+    this.masterSplitter = null;
+    this.masterAnalyserL = null;
+    this.masterAnalyserR = null;
+    this.masterMeterBufL = null;
+    this.masterMeterBufR = null;
+  }
+
+  /**
+   * Read an instantaneous stereo peak & short-term RMS level snapshot from the Master Bus.
+   */
+  public getMasterLevelSnapshot(): MasterLevelSnapshot | null {
+    if (!this.masterAnalyserL || !this.masterAnalyserR || !this.masterMeterBufL || !this.masterMeterBufR) {
+      return null;
+    }
+    this.masterAnalyserL.getFloatTimeDomainData(this.masterMeterBufL);
+    this.masterAnalyserR.getFloatTimeDomainData(this.masterMeterBufR);
+
+    let peakL = 0;
+    let peakR = 0;
+    let sumSq = 0;
+    const len = this.masterMeterBufL.length;
+    for (let i = 0; i < len; i++) {
+      const l = this.masterMeterBufL[i];
+      const r = this.masterMeterBufR[i];
+      const al = Math.abs(l);
+      const ar = Math.abs(r);
+      if (al > peakL) peakL = al;
+      if (ar > peakR) peakR = ar;
+      sumSq += (l * l + r * r) * 0.5;
+    }
+    const rms = Math.sqrt(sumSq / len);
+    const toDb = (val: number) => (val <= 1e-6 ? -Infinity : 20 * Math.log10(val));
+    return {
+      peakLDb: toDb(peakL),
+      peakRDb: toDb(peakR),
+      rmsDb: toDb(rms),
+      clipped: peakL >= 0.995 || peakR >= 0.995,
+    };
   }
 
   // ===== GETTERS =====

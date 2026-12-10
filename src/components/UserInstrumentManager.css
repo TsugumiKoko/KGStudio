@@ -51,23 +51,31 @@
 .user-instrument-body aside .add-instrument:hover { color: #e0e0e0; background-color: #353535; }
 
 .user-instrument-body main { min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
-.instrument-fields { flex-shrink: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "name image" "lower upper" "fallback actions"; gap: 12px 18px; padding: 14px 18px; border-bottom: 1px solid #3a3a3a; }
+.instrument-fields { flex-shrink: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "name image" "lower upper" "fallback actions" "description description"; gap: 12px 18px; padding: 14px 18px; border-bottom: 1px solid #3a3a3a; }
 .instrument-fields label { min-width: 0; display: flex; flex-direction: column; gap: 5px; color: #999; font-size: 11px; }
 .instrument-fields input:not([type="checkbox"]), .instrument-fields select { width: 100%; height: 32px; box-sizing: border-box; min-width: 0; padding: 6px 10px; color: #e0e0e0; font: inherit; font-size: 13px; outline: none; background-color: #1e1e1e; border: 1px solid #3a3a3a; border-radius: 4px; }
 .instrument-fields select { padding-right: 34px; }
 .instrument-fields input:focus, .instrument-fields select:focus { border-color: #5a9fd4; }
 .instrument-fields label.check { flex-direction: row; align-items: center; height: 32px; color: #e0e0e0; font-size: 11px; }
-.field-name { grid-area: name; }.field-lower { grid-area: lower; }.field-upper { grid-area: upper; }.field-image { grid-area: image; }.field-fallback { grid-area: fallback; }
+.field-name { grid-area: name; }.field-lower { grid-area: lower; }.field-upper { grid-area: upper; }.field-image { grid-area: image; }.field-fallback { grid-area: fallback; }.field-description { grid-area: description; }
 .field-actions { grid-area: actions; display: flex; align-items: end; gap: 14px; min-width: 0; }
 .delete-instrument { flex-shrink: 0; width: auto; height: 30px; box-sizing: border-box; margin-left: auto; padding: 0 12px; color: #e08080; font: inherit; font-size: 11px; background: transparent; border: 1px solid #704040; border-radius: 4px; cursor: pointer; }
 .delete-instrument:hover { color: #fff; background-color: #704040; }
 .image-field { display: flex; align-items: center; gap: 6px; }.image-field img { width: 32px; height: 32px; flex-shrink: 0; object-fit: contain; }.image-field select { flex: 1; }
 
 .sample-table-hint { flex-shrink: 0; padding: 10px 18px; color: #b0b0b0; font-size: 11px; line-height: 1.45; border-bottom: 1px solid #3a3a3a; }
+.sample-table-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.batch-import-btn { flex-shrink: 0; display: inline-flex; align-items: center; padding: 5px 11px; background-color: #1f2937; border: 1px solid #475569; border-radius: 5px; color: #e2e8f0; font-size: 11px; font-weight: 500; cursor: pointer; }
+.batch-import-btn:hover { background-color: #334155; border-color: #5a9fd4; }
+.batch-import-btn.disabled { opacity: 0.5; cursor: not-allowed; }
+.batch-import-btn input { display: none; }
+.sample-batch-status { flex-shrink: 0; padding: 6px 18px; background-color: #1c2e24; border-bottom: 1px solid #2e6b48; color: #86efac; font-size: 11px; }
 .sample-table { flex: 1; min-height: 0; min-width: 0; overflow-y: auto; overflow-x: hidden; padding: 0 18px 14px; }
 .sample-table table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12px; }
 .sample-table th { position: sticky; top: 0; z-index: 1; padding: 10px; color: #e0e0e0; text-align: left; background-color: #2d2d2d; border-bottom: 1px solid #3a3a3a; }
-.sample-table th:first-child { width: 25%; }.sample-table th:last-child { width: 70px; }
+.sample-table th:first-child { width: 18%; }.sample-table th:nth-child(3) { width: 28%; }.sample-table th:last-child { width: 64px; }
+.sample-label-input { width: 100%; box-sizing: border-box; padding: 3px 6px; background-color: #1e1e1e; border: 1px solid #3a3a3a; border-radius: 3px; color: #e0e0e0; font-size: 11px; outline: none; }
+.sample-label-input:focus { border-color: #5a9fd4; }
 .sample-table td { overflow: hidden; padding: 8px 10px; text-overflow: ellipsis; white-space: nowrap; border-bottom: 1px solid #3a3a3a; }
 .sample-table tr:hover { background-color: #353535; }
 .upload-link, .link-button { padding: 0; color: #5a9fd4; font: inherit; background: none; border: 0; cursor: pointer; }.upload-link input { display: none; }

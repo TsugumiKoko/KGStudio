@@ -34,6 +34,9 @@ import FloatingPopup from './common/FloatingPopup';
 import FileImportModal from './common/FileImportModal';
 import LoadingOverlay from './common/LoadingOverlay';
 import OpenProjectModal from './common/OpenProjectModal';
+import ExportAudioModal from './common/ExportAudioModal';
+import MasterMeter from './common/MasterMeter';
+import { createRtsBgmTemplateProject } from '../util/rtsProjectTemplate';
 import KeySignaturePickerPopup from './KeySignaturePickerPopup';
 import { clearChatHistoryAndUI } from '../util/chatUtil';
 import PianoIcon from './common/icons/PianoIcon';
@@ -97,6 +100,7 @@ const Toolbar: React.FC = () => {
 
   // State for export dropdown
   const [showExportDropdown, setShowExportDropdown] = React.useState(false);
+  const [showExportAudioModal, setShowExportAudioModal] = React.useState(false);
 
   // State for import modal
   const [showImportModal, setShowImportModal] = React.useState(false);
@@ -123,10 +127,12 @@ const Toolbar: React.FC = () => {
 
   // Export options
   const exportOptions = [
-    { label: t('toolbar.export.kgstudio'), value: 'kgstudio' },
-    { label: t('toolbar.export.midi'), value: 'midi' },
+    { label: t('toolbar.export.gameAudio'), value: 'game_audio' },
+    { label: t('toolbar.export.ogg'), value: 'ogg' },
     { label: t('toolbar.export.wav'), value: 'wav' },
     { label: t('toolbar.export.mp3'), value: 'mp3' },
+    { label: t('toolbar.export.midi'), value: 'midi' },
+    { label: t('toolbar.export.kgstudio'), value: 'kgstudio' },
   ];
   const snappingOptions = [
     { label: t('toolbar.snap.off'), value: 'off' },
@@ -265,15 +271,17 @@ const Toolbar: React.FC = () => {
   };
 
   // Core logic for creating a new project (no confirmation dialog)
-  const createNewProject = () => {
+  const createNewProject = (template: 'blank' | 'rts_bgm' = 'blank') => {
     if (DEBUG_MODE.TOOLBAR) {
-      console.log("creating new project");
+      console.log("creating new project", template);
     }
 
     cleanupProjectState();
     clearChatHistoryAndUI();
 
-    const newProject = new KGProject();
+    const newProject = template === 'rts_bgm'
+      ? createRtsBgmTemplateProject()
+      : new KGProject();
     const defaultChatBoxOpen = (ConfigManager.instance().get('chatbox.default_open') as boolean) ?? true;
     newProject.setRightPanel(defaultChatBoxOpen ? 'musicAssistant' : null);
     const { loadProject: storeLoadProject } = useProjectStore.getState();
@@ -288,9 +296,15 @@ const Toolbar: React.FC = () => {
 
   // Handler functions for file operations
   const handleNewProject = async () => {
-    const confirmed = await showConfirm(t('toolbar.newProject.confirm'));
-    if (confirmed) {
-      createNewProject();
+    const choice = await showChoice(
+      t('toolbar.newProject.confirm'),
+      [
+        { label: t('toolbar.newProject.blank'), value: 'blank' },
+        { label: t('toolbar.newProject.rtsBgmTemplate'), value: 'rts_bgm' },
+      ],
+    );
+    if (choice === 'blank' || choice === 'rts_bgm') {
+      createNewProject(choice);
     }
   };
 
@@ -355,7 +369,11 @@ const Toolbar: React.FC = () => {
       console.log("user selected export option:", exportType);
     }
 
-    if (exportType === 'kgstudio') {
+    if (exportType === 'game_audio') {
+      setShowExportAudioModal(true);
+    } else if (exportType === 'ogg') {
+      void handleBounceToOgg();
+    } else if (exportType === 'kgstudio') {
       handleExportKGStudio();
     } else if (exportType === 'midi') {
       handleExportMIDI();
@@ -443,6 +461,25 @@ const Toolbar: React.FC = () => {
       console.error("Error exporting MIDI:", error);
       setStatus(t('toolbar.status.exportMidiError', { error: String(error) }));
       await showAlert(t('toolbar.export.failedMidi', { error: String(error) }));
+    }
+  };
+
+  const handleBounceToOgg = async () => {
+    if (DEBUG_MODE.TOOLBAR) {
+      console.log("bouncing to OGG");
+    }
+
+    try {
+      const currentProject = KGCore.instance().getCurrentProject();
+      await KGOfflineRenderer.instance().bounceToOgg(currentProject, projectName, {
+        oggQuality: 7,
+        loopExportMode: currentProject.getIsLooping() ? 'seamless_wrap' : 'standard',
+      });
+      setStatus(t('toolbar.status.projectExportedOgg', { name: projectName }));
+    } catch (error) {
+      console.error("Error bouncing to OGG:", error);
+      setStatus(t('toolbar.status.exportOggError', { error: String(error) }));
+      await showAlert(t('toolbar.export.failedOgg', { error: String(error) }));
     }
   };
 
@@ -1250,6 +1287,7 @@ const Toolbar: React.FC = () => {
         </div>
 
         <div className="toolbar-right">
+          <MasterMeter />
           <div className="transport-control">
             <div className="transport-item" style={{ position: 'relative' }} ref={zoomSliderRef}>
               <span
@@ -1352,8 +1390,12 @@ const Toolbar: React.FC = () => {
           onConfirmOpenProject={handleConfirmOpenProject}
           onOpenProject={handleOpenProjectSelect}
           currentProjectName={savedProjectName}
-          onCreateNewProject={createNewProject}
+          onCreateNewProject={() => createNewProject('blank')}
         />
+      )}
+
+      {showExportAudioModal && (
+        <ExportAudioModal onClose={() => setShowExportAudioModal(false)} />
       )}
     </>
   );

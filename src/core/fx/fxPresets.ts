@@ -1,6 +1,8 @@
 import { instanceToPlain } from 'class-transformer';
-import { KGEQFX, KGReverbFX, KGCompressorFX, KGLimiterFX, type KGFX } from './index';
+import { KGEQFX, KGReverbFX, KGCompressorFX, KGLimiterFX, KGFilterFX, KGDelayFX, type KGFX } from './index';
 import { REVERB_TYPES } from './KGReverbFX';
+import { FILTER_TYPES } from './KGFilterFX';
+import { DELAY_TYPES } from './KGDelayFX';
 import { isValidProjectName } from '../../util/projectNameUtil';
 
 export interface FXPresetData { version: 1; effects: Record<string, unknown>[] }
@@ -48,6 +50,26 @@ export function deserializeFXPreset(value: unknown): KGFX[] {
       case 'KGCompressorFX': effect = new KGCompressorFX({ thresholdDb: number(node, 'thresholdDb', -100, 0), ratio: number(node, 'ratio', 1, 20),
         attackMs: number(node, 'attackMs', 0, 1000), releaseMs: number(node, 'releaseMs', 0, 1000), gainDb: number(node, 'gainDb', -24, 24) }); break;
       case 'KGLimiterFX': effect = new KGLimiterFX({ inputGainDb: number(node, 'inputGainDb', -24, 24), thresholdDb: number(node, 'thresholdDb', -100, 0) }); break;
+      case 'KGFilterFX': {
+        if (!FILTER_TYPES.includes(node.filterType as typeof FILTER_TYPES[number])) throw new Error('Invalid filter type');
+        effect = new KGFilterFX({
+          filterType: node.filterType as typeof FILTER_TYPES[number],
+          frequencyHz: number(node, 'frequencyHz', 20, 20000),
+          q: number(node, 'q', 0.1, 18),
+          wet: number(node, 'wet', 0, 1),
+        });
+        break;
+      }
+      case 'KGDelayFX': {
+        if (!DELAY_TYPES.includes(node.delayType as typeof DELAY_TYPES[number])) throw new Error('Invalid delay type');
+        effect = new KGDelayFX({
+          delayType: node.delayType as typeof DELAY_TYPES[number],
+          timeMs: number(node, 'timeMs', 10, 2000),
+          feedback: number(node, 'feedback', 0, 0.9),
+          wet: number(node, 'wet', 0, 1),
+        });
+        break;
+      }
       default: throw new Error('Unsupported FX preset node');
     }
     effect.setEnabled(node.enabled);

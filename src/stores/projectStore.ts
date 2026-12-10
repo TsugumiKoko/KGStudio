@@ -43,6 +43,7 @@ import { showAlert } from '../util/dialogUtil';
 import { translate } from '../i18n/translate';
 import { RESERVED_PROJECT_NAME } from '../util/projectNameUtil';
 import { InstVelaRegionError } from '../util/instvela/renderer';
+import { ADAPTIVE_PREVIEW_STAGES, type AdaptivePreviewStage } from '../constants/stemConstants';
 
 export type MusicGeneratorTab = 'separator' | 'aiStrings' | 'humanize';
 
@@ -249,6 +250,12 @@ interface ProjectState {
   canRedo: boolean;
   undoDescription: string | null;
   redoDescription: string | null;
+
+  // Adaptive stem preview state (non-destructive live layering)
+  adaptivePreviewStage: AdaptivePreviewStage;
+  adaptivePreviewFadeSec: number;
+  setAdaptivePreviewStage: (stage: AdaptivePreviewStage) => void;
+  setAdaptivePreviewFadeSec: (seconds: number) => void;
 
   // Cross-component scroll request state
   requestMainContentScroll: (beatPosition: number) => void;
@@ -704,6 +711,19 @@ export const useProjectStore = create<ProjectState>((set, get) => {
     undoDescription: null,
     redoDescription: null,
 
+    // Initial adaptive stem preview state
+    adaptivePreviewStage: 'all',
+    adaptivePreviewFadeSec: 0.25,
+    setAdaptivePreviewStage: (stage: AdaptivePreviewStage) => {
+      const stageDef = ADAPTIVE_PREVIEW_STAGES.find(item => item.id === stage) ?? ADAPTIVE_PREVIEW_STAGES[0];
+      const fadeSec = get().adaptivePreviewFadeSec;
+      KGAudioInterface.instance().setAdaptivePreviewGroups?.(stageDef.activeGroups, fadeSec);
+      set({ adaptivePreviewStage: stageDef.id });
+    },
+    setAdaptivePreviewFadeSec: (seconds: number) => {
+      set({ adaptivePreviewFadeSec: Math.max(0, Math.min(5, seconds)) });
+    },
+
     // Initial recording state
     isRecording: false,
     recordingMode: null,
@@ -1014,6 +1034,9 @@ export const useProjectStore = create<ProjectState>((set, get) => {
 
         // Update the store state with the current project state
         const project = KGCore.instance().getCurrentProject();
+        if ('stemGroup' in properties) {
+          KGAudioInterface.instance().syncAdaptivePreviewGains?.(0);
+        }
         set({
           tracks: [...project.getTracks()] as KGTrack[],
           globalTracks: [...getProjectGlobalTracks(project)],
@@ -1175,6 +1198,7 @@ export const useProjectStore = create<ProjectState>((set, get) => {
           audioInterface.setTrackMute(trackId, track.getMuted());
           audioInterface.setTrackSolo(trackId, track.getSolo());
         }
+        audioInterface.setAdaptivePreviewGroups?.(null, 0);
 
         // Update CSS variables
         updateTimeSignatureCSS(timeSignature);
@@ -1231,6 +1255,7 @@ export const useProjectStore = create<ProjectState>((set, get) => {
           playheadTick: restoredPlayheadTick,
           currentTime: formatCurrentTime(projectToLoad, restoredPlayheadTick),
           mainContentScrollRequest: restoredPlayheadTick,
+          adaptivePreviewStage: 'all',
         });
 
         // After loading a project, auto-select the first track and open Instrument Selection
@@ -2390,6 +2415,7 @@ export const useProjectStore = create<ProjectState>((set, get) => {
       const actions = get();
       actions.syncUndoRedoState();
       actions.syncSelectionFromCore();
+      KGAudioInterface.instance().syncAdaptivePreviewGains?.(0);
 
       void hydrateAudioTrackBuffers(project).then((hydratedAnyBuffer) => {
         if (!hydratedAnyBuffer) {

@@ -24,11 +24,13 @@ export class ListAllTracksTool extends BaseTool {
         const instrumentKey = track.getInstrument();
         const instrumentName = FLUIDR3_INSTRUMENT_MAP[instrumentKey]?.displayName ?? instrumentKey;
         const trackName = track.getName() || `Track ${track.getTrackIndex() + 1}`;
+        const stemGroup = track.getStemGroup();
 
         return [
           `track_id: ${track.getId().toString()}`,
           `track_name: ${trackName}`,
           `instrument: ${instrumentName}`,
+          ...(stemGroup ? [`stem_group: ${stemGroup}`] : []),
         ].join('\n');
       }).join('\n\n');
 

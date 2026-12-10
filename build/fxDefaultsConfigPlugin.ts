@@ -25,7 +25,7 @@ export function fxDefaultsConfigPlugin(): Plugin {
         const chains = Object.fromEntries(Object.entries(chainFiles).map(([kind, chainFile]) => {
           this.addWatchFile(chainFile);
           const chain = JSON.parse(readFileSync(chainFile, 'utf8'));
-          if (chain.version !== 1 || !Array.isArray(chain.effects) || chain.effects.some((node: { type: string }) => !['eq', 'reverb', 'compressor', 'limiter'].includes(node.type))) {
+          if (chain.version !== 1 || !Array.isArray(chain.effects) || chain.effects.some((node: { type: string }) => !['eq', 'reverb', 'compressor', 'limiter', 'filter', 'delay'].includes(node.type))) {
             throw new Error(`Invalid default FX chain in ${chainFile}`);
           }
           return [kind, chain];

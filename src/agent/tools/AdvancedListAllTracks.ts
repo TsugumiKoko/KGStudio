@@ -16,6 +16,7 @@ export type AdvancedListAllTracksPayload = {
     volume: number;
     pan: number;
     status: { mute: boolean; solo: boolean };
+    stem_group?: string;
   }>;
 };
 
@@ -38,6 +39,7 @@ export class AdvancedListAllTracks extends BaseTool<AdvancedListAllTracksPayload
         .filter((track): track is KGMidiTrack => track instanceof KGMidiTrack)
         .map(track => {
           const instrumentKey = track.getInstrument();
+          const stemGroup = track.getStemGroup();
           return {
             track_id: track.getId(),
             track_name: track.getName() || `Track ${track.getTrackIndex() + 1}`,
@@ -45,6 +47,7 @@ export class AdvancedListAllTracks extends BaseTool<AdvancedListAllTracksPayload
             volume: track.getVolume(),
             pan: track.getPan(),
             status: { mute: track.getMuted(), solo: track.getSolo() },
+            ...(stemGroup ? { stem_group: stemGroup } : {}),
           };
         });
       return this.createSuccessResult({ tracks });

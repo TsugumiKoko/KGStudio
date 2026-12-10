@@ -460,3 +460,51 @@ button.settings-help:hover {
   display: flex;
   gap: 8px;
 }
+
+.settings-group-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.settings-preset-btn {
+  padding: 6px 12px;
+  border-radius: 5px;
+  border: 1px solid #555;
+  background-color: #2c2c2c;
+  color: #e0e0e0;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.settings-preset-btn:hover {
+  background-color: #3d3d3d;
+  border-color: #777;
+}
+
+.settings-preset-btn.primary {
+  background-color: #5a9fd4;
+  border-color: #5a9fd4;
+  color: #fff;
+}
+
+.settings-preset-btn.primary:hover {
+  background-color: #4a8fc4;
+  border-color: #4a8fc4;
+}
+
+.settings-preset-btn.subtle {
+  padding: 3px 10px;
+  font-size: 11px;
+  color: #b8b8b8;
+}
+
+.settings-template-status {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #7ee2a8;
+}

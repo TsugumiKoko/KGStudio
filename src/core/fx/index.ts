@@ -3,7 +3,9 @@ import { KGEQFX } from './KGEQFX';
 import { KGReverbFX } from './KGReverbFX';
 import { KGCompressorFX } from './KGCompressorFX';
 import { KGLimiterFX } from './KGLimiterFX';
-export { KGFX, KGEQFX, KGReverbFX, KGCompressorFX, KGLimiterFX };
+import { KGFilterFX } from './KGFilterFX';
+import { KGDelayFX, getDelayTailSeconds } from './KGDelayFX';
+export { KGFX, KGEQFX, KGReverbFX, KGCompressorFX, KGLimiterFX, KGFilterFX, KGDelayFX, getDelayTailSeconds };
 export type { FXType };
 
 export function createFX(type: FXType): KGFX {
@@ -12,6 +14,8 @@ export function createFX(type: FXType): KGFX {
     case 'reverb': return new KGReverbFX();
     case 'compressor': return new KGCompressorFX();
     case 'limiter': return new KGLimiterFX();
+    case 'filter': return new KGFilterFX();
+    case 'delay': return new KGDelayFX();
   }
 }
 
@@ -21,7 +25,7 @@ export function normalizeFXList(value: unknown): KGFX[] {
   if (!Array.isArray(value)) throw new Error('Invalid track FX list');
   const ids = new Set<number>();
   return value.map(effect => {
-    if (!(effect instanceof KGEQFX || effect instanceof KGReverbFX || effect instanceof KGCompressorFX || effect instanceof KGLimiterFX)) {
+    if (!(effect instanceof KGEQFX || effect instanceof KGReverbFX || effect instanceof KGCompressorFX || effect instanceof KGLimiterFX || effect instanceof KGFilterFX || effect instanceof KGDelayFX)) {
       throw new Error('Unsupported FX type');
     }
     const normalized = effect.clone(ids.has(effect.getId()));

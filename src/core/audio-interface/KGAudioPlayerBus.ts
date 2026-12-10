@@ -31,8 +31,21 @@ export class KGAudioPlayerBus {
   private solo: boolean;
 
   private readonly fxChain = new KGTrackFXChain();
+  private readonly previewGain = new Tone.Gain(1);
 
   public setFX(effects: readonly KGFX[], smooth = true): void { this.fxChain.sync(effects, smooth); }
+  public setPreviewGain(gain: number, rampSeconds = 0): void {
+    const clamped = Math.max(0, Math.min(1, gain));
+    try {
+      if (rampSeconds > 0 && typeof this.previewGain.gain.rampTo === 'function') {
+        this.previewGain.gain.rampTo(clamped, rampSeconds);
+      } else {
+        this.previewGain.gain.value = clamped;
+      }
+    } catch {
+      this.previewGain.gain.value = clamped;
+    }
+  }
   public openCompressorMonitor(effectId: number, fps: number, onLevel: (level: LimiterLevel) => void) { return this.fxChain.openCompressorMonitor(effectId, fps, onLevel); }
   public openLimiterMonitor(effectId: number, fps: number, onLevel: (level: LimiterLevel) => void) { return this.fxChain.openLimiterMonitor(effectId, fps, onLevel); }
   public openEQSpectrum(effectId: number, fftSize: number) { return this.fxChain.openEQSpectrum(effectId, fftSize); }
@@ -50,6 +63,7 @@ export class KGAudioPlayerBus {
     this.gainNode = gainNode;
     this.pannerNode = pannerNode;
     this.pannerNode.connect(this.fxChain.input);
+    this.fxChain.output.connect(this.previewGain);
     this.volume = volume;
     this.pan = pan;
     this.muted = muted;
@@ -275,7 +289,7 @@ export class KGAudioPlayerBus {
 
   public connect(destination: Tone.InputNode): void {
     try {
-      this.fxChain.output.connect(destination);
+      this.previewGain.connect(destination);
       console.log('Connected audio player bus to destination');
     } catch (error) {
       console.error('Error connecting audio player bus:', error);
@@ -284,7 +298,7 @@ export class KGAudioPlayerBus {
 
   public disconnect(): void {
     try {
-      this.fxChain.output.disconnect();
+      this.previewGain.disconnect();
       console.log('Disconnected audio player bus');
     } catch (error) {
       console.error('Error disconnecting audio player bus:', error);
@@ -303,6 +317,7 @@ export class KGAudioPlayerBus {
       this.gainNode.dispose();
       this.pannerNode.dispose();
       this.fxChain.dispose();
+      this.previewGain.dispose();
       console.log('Disposed KGAudioPlayerBus');
     } catch (error) {
       console.error('Error disposing KGAudioPlayerBus:', error);

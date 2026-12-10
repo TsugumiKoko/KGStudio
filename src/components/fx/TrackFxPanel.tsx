@@ -8,6 +8,8 @@ import type { KGTrack } from '../../core/track/KGTrack';
 import ReverbCard from './ReverbCard';
 import CompressorCard from './CompressorCard';
 import LimiterCard from './LimiterCard';
+import FilterCard from './FilterCard';
+import DelayCard from './DelayCard';
 import AddFxDialog from './AddFxDialog';
 import ImportFxDialog from './ImportFxDialog';
 import LoadFxPresetDialog from './LoadFxPresetDialog';
@@ -109,6 +111,8 @@ export default function TrackFxPanel({ track, hidden }: { track: KGTrack | null;
       case 'reverb': return <ReverbCard state={instance.state} onChange={state => update({ ...instance, state })} onRemove={() => void remove(instance)} />;
       case 'compressor': return <CompressorCard trackId={track ? String(track.getId()) : undefined} effectId={instance.id} visible={!hidden} state={instance.state} onChange={state => update({ ...instance, state })} onRemove={() => void remove(instance)} />;
       case 'limiter': return <LimiterCard trackId={track ? String(track.getId()) : undefined} effectId={instance.id} visible={!hidden} state={instance.state} onChange={state => update({ ...instance, state })} onRemove={() => void remove(instance)} />;
+      case 'filter': return <FilterCard state={instance.state} onChange={state => update({ ...instance, state })} onRemove={() => void remove(instance)} />;
+      case 'delay': return <DelayCard state={instance.state} onChange={state => update({ ...instance, state })} onRemove={() => void remove(instance)} />;
     }
   };
   const move = (source: number, target: number, after: boolean) => {

@@ -27,6 +27,7 @@ import TransposeSettingsPopup from '../TransposeSettingsPopup';
 import { UpdateMidiTrackTransposeCommand } from '../../core/commands';
 import DuplicateTrackDialog from './DuplicateTrackDialog';
 import TrackPanKnob from './TrackPanKnob';
+import { getStemGroupColor, RTS_STEM_GROUP_PRESETS } from '../../constants/stemConstants';
 
 const UNITY_POS = 750;
 const SLIDER_MAX = 1000;
@@ -82,7 +83,7 @@ const TrackInfoItem: React.FC<TrackInfoItemProps> = ({
   onDragEnd
 }) => {
   const { t } = useI18n();
-  const { selectedTrackId, setSelectedTrack, duplicateTrack, removeTrack, toggleInstrumentSelectionForTrack, importAudioToTrack, tracks: allTracks, projectName, setStatus } = useProjectStore();
+  const { selectedTrackId, setSelectedTrack, duplicateTrack, removeTrack, toggleInstrumentSelectionForTrack, importAudioToTrack, updateTrackProperties, tracks: allTracks, projectName, setStatus } = useProjectStore();
   const activeTrackAutomationTrackId = useProjectStore(state => state.activeTrackAutomationTrackId);
   const activeTrackAutomationType = useProjectStore(state => state.activeTrackAutomationType);
   const setTrackAutomationView = useProjectStore(state => state.setTrackAutomationView);
@@ -533,12 +534,27 @@ const TrackInfoItem: React.FC<TrackInfoItemProps> = ({
                 }}
               />
             ) : (
-              <div
-                className="track-name"
-                onClick={beginTrackNameEdit}
-                title={track.getName()}
-              >
-                {track.getName()}
+              <div className="track-name-row">
+                <div
+                  className="track-name"
+                  onClick={beginTrackNameEdit}
+                  title={track.getName()}
+                >
+                  {track.getName()}
+                </div>
+                {track.getStemGroup() && (
+                  <span
+                    className="track-stem-badge"
+                    style={{
+                      backgroundColor: `${getStemGroupColor(track.getStemGroup())}2b`,
+                      borderColor: getStemGroupColor(track.getStemGroup()),
+                      color: '#f1f5f9',
+                    }}
+                    title={`${t('track.controls.settings.stemGroup')}: ${track.getStemGroup()}`}
+                  >
+                    {track.getStemGroup()}
+                  </span>
+                )}
               </div>
             )}
             <div className="volume-slider">
@@ -703,6 +719,38 @@ const TrackInfoItem: React.FC<TrackInfoItemProps> = ({
                 >
                   {t('track.controls.settings.trackColor')}
                 </button>
+                <div className="track-settings-stem-section" onClick={(e) => e.stopPropagation()}>
+                  <div className="track-settings-stem-label">{t('track.controls.settings.stemGroup')}</div>
+                  <div className="track-settings-stem-pills">
+                    <button
+                      type="button"
+                      className={`track-settings-stem-pill${!track.getStemGroup() ? ' active' : ''}`}
+                      onClick={() => {
+                        void updateTrackProperties(track.getId(), { stemGroup: null });
+                        setShowSettingsDropdown(false);
+                      }}
+                    >
+                      {t('stemGroup.none')}
+                    </button>
+                    {RTS_STEM_GROUP_PRESETS.map(preset => {
+                      const active = track.getStemGroup() === preset.id;
+                      return (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          className={`track-settings-stem-pill${active ? ' active' : ''}`}
+                          style={active ? { borderColor: preset.color, backgroundColor: `${preset.color}44`, color: '#fff' } : undefined}
+                          onClick={() => {
+                            void updateTrackProperties(track.getId(), { stemGroup: preset.id });
+                            setShowSettingsDropdown(false);
+                          }}
+                        >
+                          {t(preset.labelKey)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
                 <button
                   type="button"
                   className="track-settings-menu-item"

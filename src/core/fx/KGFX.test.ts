@@ -5,7 +5,8 @@ import { KGMidiTrack } from '../track/KGMidiTrack';
 import { KGAudioTrack } from '../track/KGAudioTrack';
 import { KGTrack } from '../track/KGTrack';
 import { upgradeProjectToLatest } from '../project-upgrader/KGProjectUpgrader';
-import { KGEQFX, KGReverbFX, KGCompressorFX, KGLimiterFX } from './index';
+import { KGEQFX, KGReverbFX, KGCompressorFX, KGLimiterFX, KGFilterFX, KGDelayFX, getDelayTailSeconds } from './index';
+import { deserializeFXPreset, serializeFXPreset } from './fxPresets';
 
 describe('track FX persistence', () => {
   it('assigns increasing integer IDs across FX types and tracks, reserving explicit IDs', () => {
@@ -115,5 +116,23 @@ describe('track FX persistence', () => {
     expect(copy.getId()).not.toBe(original.getId());
     expect(original.getBands()[0].gainDb).toBe(0);
     expect(first.getBands()[0].gainDb).toBe(0);
+  });
+
+  it('persists, normalizes, and preset-round-trips KGFilterFX and KGDelayFX', () => {
+    const track = new KGMidiTrack('Synth', 10, 'dark_hologram_pad');
+    const filter = new KGFilterFX({ filterType: 'bandpass', frequencyHz: 1200, q: 3.5, wet: 0.85 });
+    const delay = new KGDelayFX({ delayType: 'pingpong', timeMs: 375, feedback: 0.45, wet: 0.35 });
+    track.setFX([filter, delay]);
+
+    const saved = instanceToPlain(track);
+    const restored = plainToInstance(KGMidiTrack, JSON.parse(JSON.stringify(saved)) as Record<string, unknown>);
+    expect(restored.getFX().map(fx => fx.constructor)).toEqual([KGFilterFX, KGDelayFX]);
+    expect((restored.getFX()[0] as KGFilterFX).getParameters()).toEqual({ filterType: 'bandpass', frequencyHz: 1200, q: 3.5, wet: 0.85 });
+    expect((restored.getFX()[1] as KGDelayFX).getParameters()).toEqual({ delayType: 'pingpong', timeMs: 375, feedback: 0.45, wet: 0.35 });
+
+    const preset = serializeFXPreset(track.getFX());
+    const fromPreset = deserializeFXPreset(preset);
+    expect(fromPreset.map(fx => fx.getType())).toEqual(['filter', 'delay']);
+    expect(getDelayTailSeconds(track.getFX())).toBeGreaterThan(1);
   });
 });

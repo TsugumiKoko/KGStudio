@@ -10,6 +10,7 @@ import { KGToneSamplerFactory } from './KGToneSamplerFactory';
 import { createStereoTrackPanner } from './createStereoTrackPanner';
 import { resolveInstrumentDefinition, resolvePlaybackInstrument } from '../instruments/instrumentResolver';
 import { getInstVelaInstrument } from '../../util/instvela/instruments';
+import { createNativeSynthEngine, isNativeSynthInstrument, type NativeSynthEngine } from './nativeSynths';
 
 // InstrumentType is defined in KGMidiTrack and re-used here
 
@@ -33,8 +34,11 @@ export class KGAudioBus {
   private static readonly LIVE_MIDI_NOTE_NAMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
 
   // Core audio components
-  private sampler: Tone.Sampler;
-  private audioBuffers: Tone.ToneAudioBuffers;
+  private sampler: Tone.Sampler | null;
+  private audioBuffers: Tone.ToneAudioBuffers | null;
+  private nativeSynth: NativeSynthEngine | null;
+  private nativeHeldNotes = new Set<number>();
+  private nativePendingSustainRelease = new Set<number>();
   private instrument: InstrumentType;
   private panner: Tone.Panner;
   
@@ -58,8 +62,21 @@ export class KGAudioBus {
   // private filter: Tone.Filter;
   
   private readonly fxChain = new KGTrackFXChain();
+  private readonly previewGain = new Tone.Gain(1);
 
   public setFX(effects: readonly KGFX[], smooth = true): void { this.fxChain.sync(effects, smooth); }
+  public setPreviewGain(gain: number, rampSeconds = 0): void {
+    const clamped = Math.max(0, Math.min(1, gain));
+    try {
+      if (rampSeconds > 0 && typeof this.previewGain.gain.rampTo === 'function') {
+        this.previewGain.gain.rampTo(clamped, rampSeconds);
+      } else {
+        this.previewGain.gain.value = clamped;
+      }
+    } catch {
+      this.previewGain.gain.value = clamped;
+    }
+  }
   public openCompressorMonitor(effectId: number, fps: number, onLevel: (level: LimiterLevel) => void) { return this.fxChain.openCompressorMonitor(effectId, fps, onLevel); }
   public openLimiterMonitor(effectId: number, fps: number, onLevel: (level: LimiterLevel) => void) { return this.fxChain.openLimiterMonitor(effectId, fps, onLevel); }
   public openEQSpectrum(effectId: number, fftSize: number) { return this.fxChain.openEQSpectrum(effectId, fftSize); }
@@ -67,8 +84,9 @@ export class KGAudioBus {
 
   /** Private constructor — use create() instead. */
   private constructor(
-    sampler: Tone.Sampler,
-    audioBuffers: Tone.ToneAudioBuffers,
+    sampler: Tone.Sampler | null,
+    audioBuffers: Tone.ToneAudioBuffers | null,
+    nativeSynth: NativeSynthEngine | null,
     instrument: InstrumentType,
     panner: Tone.Panner,
     volume: number,
@@ -78,15 +96,17 @@ export class KGAudioBus {
   ) {
     this.sampler = sampler;
     this.audioBuffers = audioBuffers;
+    this.nativeSynth = nativeSynth;
     this.instrument = instrument;
     this.panner = panner;
     this.panner.connect(this.fxChain.input);
+    this.fxChain.output.connect(this.previewGain);
     this.volume = volume;
     this.pan = pan;
     this.muted = muted;
     this.solo = solo;
     
-    // Set initial volume on the sampler
+    // Set initial volume on the sampler / native synth
     this.updateSamplerVolume();
     this.updatePanValue();
     
@@ -106,6 +126,15 @@ export class KGAudioBus {
   ): Promise<KGAudioBus> {
     try {
       console.log(`Creating KGAudioBus for ${instrument}...`);
+      const panner = createStereoTrackPanner(pan);
+
+      if (isNativeSynthInstrument(String(instrument))) {
+        const nativeSynth = createNativeSynthEngine(String(instrument) as Parameters<typeof createNativeSynthEngine>[0]);
+        nativeSynth.connect(panner);
+        const audioBus = new KGAudioBus(null, null, nativeSynth, instrument, panner, volume, pan, muted, solo);
+        console.log(`KGAudioBus created successfully with native synth ${instrument}`);
+        return audioBus;
+      }
       
       // Create the sampler using the factory
       const samplerFactory = KGToneSamplerFactory.instance();
@@ -117,9 +146,8 @@ export class KGAudioBus {
       ]);
       
       // Create the audio bus instance
-      const panner = createStereoTrackPanner(pan);
       sampler.connect(panner);
-      const audioBus = new KGAudioBus(sampler, audioBuffers, instrument, panner, volume, pan, muted, solo);
+      const audioBus = new KGAudioBus(sampler, audioBuffers, null, instrument, panner, volume, pan, muted, solo);
       
       console.log(`KGAudioBus created successfully for ${instrument}`);
       return audioBus;
@@ -147,7 +175,11 @@ export class KGAudioBus {
     }
     
     try {
-      this.sampler.triggerAttackRelease(note, duration, time, velocity);
+      if (this.nativeSynth) {
+        this.nativeSynth.triggerAttackRelease(note, duration, time, velocity);
+      } else {
+        this.sampler?.triggerAttackRelease(note, duration, time, velocity);
+      }
     } catch (error) {
       console.error(`Error triggering note ${note} on ${this.instrument}:`, error);
     }
@@ -168,7 +200,11 @@ export class KGAudioBus {
     }
     
     try {
-      this.sampler.triggerAttack(note, time, velocity);
+      if (this.nativeSynth) {
+        this.nativeSynth.triggerAttack(note, time, velocity);
+      } else {
+        this.sampler?.triggerAttack(note, time, velocity);
+      }
     } catch (error) {
       console.error(`Error triggering attack for note ${note} on ${this.instrument}:`, error);
     }
@@ -199,6 +235,17 @@ export class KGAudioBus {
     }
 
     try {
+      if (this.nativeSynth) {
+        if (duration !== undefined) {
+          this.nativeSynth.triggerAttackRelease(pitch, duration, time, velocity);
+        } else {
+          this.nativeHeldNotes.add(pitch);
+          this.nativePendingSustainRelease.delete(pitch);
+          this.nativeSynth.triggerAttack(pitch, time, velocity);
+        }
+        return;
+      }
+
       const liveSource = this.createPitchBendAwareSource(pitch, time, velocity, duration);
       if (!liveSource) {
         return;
@@ -221,7 +268,11 @@ export class KGAudioBus {
     time?: number
   ): void {
     try {
-      this.sampler.triggerRelease(note, time);
+      if (this.nativeSynth) {
+        this.nativeSynth.triggerRelease(note, time);
+      } else {
+        this.sampler?.triggerRelease(note, time);
+      }
     } catch (error) {
       console.error(`Error releasing note ${note} on ${this.instrument}:`, error);
     }
@@ -232,6 +283,16 @@ export class KGAudioBus {
    */
   public releaseLiveMidiNote(pitch: number, time?: number): void {
     try {
+      if (this.nativeSynth) {
+        this.nativeHeldNotes.delete(pitch);
+        if (this.sustainPedalDown) {
+          this.nativePendingSustainRelease.add(pitch);
+          return;
+        }
+        this.nativeSynth.triggerRelease(pitch, time ?? Tone.now());
+        return;
+      }
+
       const activeSources = this.liveMidiSources.get(pitch);
       if (!activeSources || activeSources.length === 0) {
         return;
@@ -256,6 +317,7 @@ export class KGAudioBus {
 
   public setLiveMidiPitchBend(normalizedBend: number): void {
     this.liveMidiPitchBend = Math.max(-1, Math.min(1, normalizedBend));
+    this.nativeSynth?.setPitchBend(this.liveMidiPitchBend);
 
     for (const activeSources of this.liveMidiSources.values()) {
       activeSources.forEach(({ source, basePlaybackRate }) => {
@@ -266,6 +328,7 @@ export class KGAudioBus {
 
   public scheduleLiveMidiPitchBend(normalizedBend: number, time: number): void {
     this.liveMidiPitchBend = Math.max(-1, Math.min(1, normalizedBend));
+    this.nativeSynth?.setPitchBend(this.liveMidiPitchBend, time);
 
     for (const activeSources of this.liveMidiSources.values()) {
       activeSources.forEach(({ source, basePlaybackRate }) => {
@@ -280,6 +343,7 @@ export class KGAudioBus {
 
   public setLiveMidiExpression(normalizedValue: number): void {
     this.liveExpressionNormalized = Math.max(0, Math.min(1, normalizedValue));
+    this.nativeSynth?.setExpression(this.liveExpressionNormalized);
 
     for (const activeSources of this.liveMidiSources.values()) {
       activeSources.forEach(({ gainNode }) => {
@@ -290,6 +354,7 @@ export class KGAudioBus {
 
   public scheduleLiveMidiExpression(normalizedValue: number, time: number): void {
     this.liveExpressionNormalized = Math.max(0, Math.min(1, normalizedValue));
+    this.nativeSynth?.setExpression(this.liveExpressionNormalized, time);
 
     for (const activeSources of this.liveMidiSources.values()) {
       activeSources.forEach(({ gainNode }) => {
@@ -305,6 +370,15 @@ export class KGAudioBus {
     }
 
     const releaseTime = time ?? Tone.now();
+    if (this.nativeSynth && this.nativePendingSustainRelease.size > 0) {
+      for (const pitch of this.nativePendingSustainRelease) {
+        if (!this.nativeHeldNotes.has(pitch)) {
+          this.nativeSynth.triggerRelease(pitch, releaseTime);
+        }
+      }
+      this.nativePendingSustainRelease.clear();
+    }
+
     for (const [pitch, activeSources] of this.liveMidiSources.entries()) {
       [...activeSources]
         .filter((entry) => !entry.isPressed && entry.pendingSustainRelease)
@@ -320,8 +394,11 @@ export class KGAudioBus {
       try { source.stop(); } catch { /* Source already ended. */ }
     }
     this.renderedSources.clear();
+    this.nativeHeldNotes.clear();
+    this.nativePendingSustainRelease.clear();
     try {
-      this.sampler.releaseAll();
+      this.nativeSynth?.releaseAll();
+      this.sampler?.releaseAll();
       this.liveMidiSources.forEach((activeSources) => {
         activeSources.forEach(({ source, gainNode }) => {
           try {
@@ -467,21 +544,32 @@ export class KGAudioBus {
       
       this.releaseAll();
 
-      // Dispose of the current sampler
-      this.sampler.dispose();
-      
-      // Create new sampler with new instrument
-      const samplerFactory = KGToneSamplerFactory.instance();
-      const buffersPool = KGToneBuffersPool.instance();
-      const playbackInstrument = getInstVelaInstrument(String(newInstrument))?.preview ?? resolvePlaybackInstrument(String(newInstrument));
-      const [sampler, audioBuffers] = await Promise.all([
-        samplerFactory.createSampler(playbackInstrument),
-        buffersPool.getToneAudioBuffers(playbackInstrument),
-      ]);
-      this.sampler = sampler;
-      this.audioBuffers = audioBuffers;
-      this.instrument = newInstrument;
-      this.sampler.connect(this.panner);
+      // Dispose of the current sampler or native synth
+      this.sampler?.dispose();
+      this.sampler = null;
+      this.audioBuffers = null;
+      this.nativeSynth?.dispose();
+      this.nativeSynth = null;
+
+      if (isNativeSynthInstrument(String(newInstrument))) {
+        const nativeSynth = createNativeSynthEngine(String(newInstrument) as Parameters<typeof createNativeSynthEngine>[0]);
+        this.nativeSynth = nativeSynth;
+        this.instrument = newInstrument;
+        this.nativeSynth.connect(this.panner);
+      } else {
+        // Create new sampler with new instrument
+        const samplerFactory = KGToneSamplerFactory.instance();
+        const buffersPool = KGToneBuffersPool.instance();
+        const playbackInstrument = getInstVelaInstrument(String(newInstrument))?.preview ?? resolvePlaybackInstrument(String(newInstrument));
+        const [sampler, audioBuffers] = await Promise.all([
+          samplerFactory.createSampler(playbackInstrument),
+          buffersPool.getToneAudioBuffers(playbackInstrument),
+        ]);
+        this.sampler = sampler;
+        this.audioBuffers = audioBuffers;
+        this.instrument = newInstrument;
+        this.sampler.connect(this.panner);
+      }
       
       // Restore volume settings
       this.updateSamplerVolume();
@@ -501,7 +589,7 @@ export class KGAudioBus {
    */
   public connect(destination: Tone.InputNode): void {
     try {
-      this.fxChain.output.connect(destination);
+      this.previewGain.connect(destination);
       console.log(`Connected ${this.instrument} to audio destination`);
     } catch (error) {
       console.error(`Error connecting ${this.instrument} to destination:`, error);
@@ -513,7 +601,7 @@ export class KGAudioBus {
    */
   public disconnect(): void {
     try {
-      this.fxChain.output.disconnect();
+      this.previewGain.disconnect();
       console.log(`Disconnected ${this.instrument} from all destinations`);
     } catch (error) {
       console.error(`Error disconnecting ${this.instrument}:`, error);
@@ -525,7 +613,7 @@ export class KGAudioBus {
    */
   public toDestination(): void {
     try {
-      this.fxChain.output.toDestination();
+      this.previewGain.toDestination();
       console.log(`Connected ${this.instrument} to main output`);
     } catch (error) {
       console.error(`Error connecting ${this.instrument} to main output:`, error);
@@ -540,11 +628,13 @@ export class KGAudioBus {
   public dispose(): void {
     try {
       this.releaseAll();
-      this.sampler.dispose();
+      this.sampler?.dispose();
+      this.nativeSynth?.dispose();
       this.renderedMidiVolume?.dispose();
       this.renderedVolume?.dispose();
       this.panner.dispose();
       this.fxChain.dispose();
+      this.previewGain.dispose();
       console.log(`Disposed KGAudioBus for ${this.instrument}`);
     } catch (error) {
       console.error(`Error disposing KGAudioBus for ${this.instrument}:`, error);
@@ -594,7 +684,8 @@ export class KGAudioBus {
   }
 
   private setSourceVolume(db: number): void {
-    this.sampler.volume.value = db;
+    if (this.sampler) this.sampler.volume.value = db;
+    if (this.nativeSynth) this.nativeSynth.volume.value = db;
     if (this.renderedVolume) this.renderedVolume.volume.value = db;
   }
 
@@ -616,7 +707,7 @@ export class KGAudioBus {
    * Get the underlying Tone.Sampler (for debugging/advanced use)
    */
   public getSampler(): Tone.Sampler {
-    return this.sampler;
+    return this.sampler!;
   }
 
   /**
@@ -644,6 +735,9 @@ export class KGAudioBus {
     velocity?: number,
     duration?: number
   ): LiveMidiSource | null {
+    if (!this.sampler || !this.audioBuffers) {
+      return null;
+    }
     const closestPitch = KGAudioBus.findClosestBufferedPitch(this.instrument, this.audioBuffers, pitch);
     if (closestPitch === null) {
       console.warn(`No audio buffer found for live MIDI pitch ${pitch} on ${this.instrument}`);

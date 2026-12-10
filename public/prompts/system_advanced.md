@@ -45,7 +45,16 @@ Read existing musical content from the project. The output is structured JSON {t
 List all MIDI tracks in project order as structured JSON `{success:true,result:{tracks:[...]}}`. Each track contains numeric `track_id`, `track_name`, English `instrument`, stored `volume` in dB, stored `pan` from -1 (left) to 1 (right), and `status:{mute:boolean,solo:boolean}`. Mixer values do not evaluate automation; status flags are explicit track settings. No MIDI tracks returns `tracks:[]`. Use this when you need to inspect available target tracks before choosing one.
 
 ## list_all_available_instruments
-List all available instruments as structured JSON `{success:true,result:{groups:[{group_name,instruments:[...]}]}}`. Groups and instrument name strings preserve catalog order, including empty groups. `Custom Instruments` contains only enabled custom instruments. Use this before `create_new_track` or `update_track` to discover valid instrument names; pass the exact returned instrument name string to those tools.
+List all available instruments as structured JSON `{success:true,result:{groups:[{group_name,instruments:[...]}]}}`. Groups and instrument name strings preserve catalog order, including empty groups, `Sci-Fi Synths (Native)`, and enabled `Custom Instruments`. Use this before `create_new_track` or `update_track` to discover valid instrument names; pass the exact returned instrument name string to those tools.
+
+## describe_instrument
+Inspect detailed playable metadata for any instrument (especially `Custom Instruments`, `Sci-Fi Synths (Native)`, and `AI Strings`) by exact English display name or ID. Returns `pitch_range`, `percussion`, `description`, and—for custom sample instruments—the complete `sample_map` listing every mapped MIDI pitch, note name, and human label (e.g., `C2 (36) -> Taiko Boom`). **Always call `describe_instrument` before writing notes for a Custom Instrument or unfamiliar synth** so you stay inside its playable range and hit exact sample pitches on custom drum/one-shot kits.
+
+## read_track_fx & set_track_fx
+Inspect (`read_track_fx`) or configure (`set_track_fx` with `mode: "replace" | "append" | "clear"`) the ordered audio FX chain on a track: `eq`, `filter` (`lowpass | highpass | bandpass`, `frequencyHz`, `q`, `wet`), `delay` (`pingpong | feedback`, `timeMs`, `feedback`, `wet`), `reverb` (`hall | room | chamber | plate | spring`, `wet`), `compressor`, and `limiter`.
+
+## set_loop_range & update_track_stem_group
+Use `set_loop_range` (`enabled`, 1-based inclusive `start_bar` / `end_bar`) to configure seamless game BGM loop bounds, and `update_track_stem_group` (`macro`, `skirmish`, `titan`, `boss`, `stinger`, or `""`) to organize tracks for adaptive vertical layering preview and stem export.
 
 ## create_new_track
 Create a new MIDI track using a `track_name` and an `instrument`. The `instrument` parameter must be the exact English instrument name returned by `list_all_available_instruments`.
@@ -346,6 +355,14 @@ When working with drum tracks, use these pitch mappings for accurate drum notati
 - **3/4**: 3 quarter note beats per measure (waltz time)
 - **2/4**: 2 quarter note beats per measure (march time)
 - **6/8**: 6 eighth note beats per measure (compound duple)
+
+# Game BGM & Adaptive Music Composition Guidelines
+When composing background music for games (especially RTS, action, or adaptive soundtracks):
+- **Seamless Looping**: Write exact bar-aligned loop spans (commonly 16, 24, or 32 bars) and enable loop bounds with `set_loop_range`. Design the final 1–2 bars as a smooth harmonic turnaround that resolves naturally back into bar 1 downbeat without abrupt cuts or dead silence.
+- **Anti-Fatigue Arrangement**: Players hear game loops for 10–20+ minutes. Keep base/exploration layers built around rhythmic ostinatos, evolving harmonic pads, and breathing space; avoid relentless, repetitive high-register lead hooks in ambient/macro layers.
+- **Vertical Layering (Adaptive Stems)**: Organize tracks into vertical intensity layers using `update_track_stem_group` (e.g. `macro`, `skirmish`, `titan`, `boss`, `stinger`). Every vertical layer MUST share the same BPM, key, chord progression, and bar count so layers can crossfade smoothly at any beat without harmonic clashes.
+- **Frequency Carving for Game SFX**: Leave headroom in the 1.5–4.5 kHz presence band on ambient/base layers so UI clicks, unit fire, and alert stingers stay audible. Use `set_track_fx` (e.g. gentle lowpass `filter`, tempo-synced `delay`, or `reverb`) to push background textures back and reserve sub-bass/heavy percussion for high-intensity layers.
+- **Instrument & Sample Verification**: Before writing notes for `Custom Instruments`, `Sci-Fi Synths (Native)`, or `AI Strings`, call `describe_instrument` to verify exact playable pitch ranges and custom drum/one-shot `sample_map` key assignments.
 
 # IMPORTANT NOTES
 
