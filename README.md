@@ -1,5 +1,8 @@
 English | [Français](./README-fr.md) | [简体中文](./README-zh_cn.md) | [繁體中文](./README-zh_hk.md)
 
+> [!WARNING]
+> **This is a personal fork** of [valkgardr/KGStudio](https://github.com/valkgardr/KGStudio), not the official project. It adds fork-only features (adaptive game-BGM workflow, stem groups, audio export, Delay/Filter FX, local-server Gemini/TokenLink proxy). The "Latest Updates", online demo link, releases and CHANGELOG below describe **upstream** and do not include them. See [docs/FORK_CHANGES.md](./docs/FORK_CHANGES.md).
+
 <div align="center">
   <img src="./public/logo.png" alt="KGStudio Logo" width="160" />
 </div>

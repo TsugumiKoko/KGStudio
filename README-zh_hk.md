@@ -1,5 +1,8 @@
 [English](./README.md) | [Français](./README-fr.md) | [简体中文](./README-zh_cn.md) | 繁體中文
 
+> [!WARNING]
+> **本倉庫是 [valkgardr/KGStudio](https://github.com/valkgardr/KGStudio) 的個人 fork，並非官方專案。** 它新增了 fork 獨有功能（自適應遊戲 BGM 工作流程、分軌組、音訊匯出、Delay/Filter 效果器、經本機伺服器轉發的 Gemini/TokenLink）。下文的「最新動態」、線上體驗連結、發佈版本與 CHANGELOG 描述的是**上游**，不包含這些功能。詳見 [docs/FORK_CHANGES.md](./docs/FORK_CHANGES.md)。
+
 <div align="center">
   <img src="./public/logo.png" alt="KGStudio Logo" width="160" />
 </div>
