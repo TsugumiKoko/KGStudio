@@ -10,6 +10,7 @@ import {
   type LoopExportMode,
   type StemGroupingMode,
 } from '../../core/audio-interface/KGOfflineRenderer';
+import { bgmExportWarningText, type BgmTrackType } from '../../core/audio-interface/bgmPackageMeta';
 import { useProjectStore } from '../../stores/projectStore';
 import { useI18n } from '../../i18n/useI18n';
 import './ExportAudioModal.css';
@@ -19,7 +20,7 @@ interface ExportAudioModalProps {
 }
 
 type ExportTargetMode = 'single' | 'stems';
-type GameAudioPresetId = 'rts_bgm_stems' | 'rts_bgm_single' | 'sfx_3d_mono' | 'sfx_2d_ui';
+type GameAudioPresetId = 'rts_bgm_stems' | 'rts_bgm_single' | 'rts_stinger' | 'rts_ambience' | 'sfx_3d_mono' | 'sfx_2d_ui';
 
 const ExportAudioModal: React.FC<ExportAudioModalProps> = ({ onClose }) => {
   const { t } = useI18n();
@@ -56,6 +57,8 @@ const ExportAudioModal: React.FC<ExportAudioModalProps> = ({ onClose }) => {
   const [tailSeconds, setTailSeconds] = useState<number>(2);
   const [includeFullMix, setIncludeFullMix] = useState<boolean>(true);
   const [includeMetaJson, setIncludeMetaJson] = useState<boolean>(true);
+  const [trackType, setTrackType] = useState<BgmTrackType>('loop');
+  const [clipPackage, setClipPackage] = useState<boolean>(false);
   const [fileSlug, setFileSlug] = useState<string>(projectName || 'rts_bgm_skirmish_pulse');
 
   const [isExporting, setIsExporting] = useState(false);
@@ -79,6 +82,8 @@ const ExportAudioModal: React.FC<ExportAudioModalProps> = ({ onClose }) => {
       setTailSeconds(2);
       setIncludeFullMix(true);
       setIncludeMetaJson(true);
+      setTrackType('loop');
+      setClipPackage(false);
     } else if (preset === 'rts_bgm_single') {
       setTargetMode('single');
       setFormat('ogg');
@@ -90,6 +95,36 @@ const ExportAudioModal: React.FC<ExportAudioModalProps> = ({ onClose }) => {
       setPeakCeilingDb(-1.0);
       setOggQuality(7);
       setTailSeconds(2);
+      setTrackType('loop');
+      setClipPackage(false);
+    } else if (preset === 'rts_stinger') {
+      setTargetMode('single');
+      setClipPackage(true);
+      setTrackType('stinger');
+      setFormat('ogg');
+      setRangeMode(isLooping ? 'loop' : 'project');
+      setLoopExportMode('standard');
+      setChannels(2);
+      setNormalizeEnabled(true);
+      setTargetLufs(-16);
+      setPeakCeilingDb(-1.0);
+      setOggQuality(7);
+      setTailSeconds(1.5);
+      setIncludeMetaJson(true);
+    } else if (preset === 'rts_ambience') {
+      setTargetMode('single');
+      setClipPackage(true);
+      setTrackType('ambience');
+      setFormat('ogg');
+      setRangeMode(isLooping ? 'loop' : 'project');
+      setLoopExportMode('seamless_wrap');
+      setChannels(2);
+      setNormalizeEnabled(true);
+      setTargetLufs(-28);
+      setPeakCeilingDb(-3.0);
+      setOggQuality(7);
+      setTailSeconds(2);
+      setIncludeMetaJson(true);
     } else if (preset === 'sfx_3d_mono') {
       setTargetMode('single');
       setFormat('wav');
@@ -99,6 +134,8 @@ const ExportAudioModal: React.FC<ExportAudioModalProps> = ({ onClose }) => {
       setNormalizeEnabled(false);
       setPeakCeilingDb(-1.5);
       setTailSeconds(0.5);
+      setTrackType('loop');
+      setClipPackage(false);
     } else if (preset === 'sfx_2d_ui') {
       setTargetMode('single');
       setFormat('wav');
@@ -108,6 +145,8 @@ const ExportAudioModal: React.FC<ExportAudioModalProps> = ({ onClose }) => {
       setNormalizeEnabled(false);
       setPeakCeilingDb(-3.0);
       setTailSeconds(0.5);
+      setTrackType('loop');
+      setClipPackage(false);
     }
   };
 
@@ -131,18 +170,41 @@ const ExportAudioModal: React.FC<ExportAudioModalProps> = ({ onClose }) => {
         peakCeilingDb,
       };
 
-      if (targetMode === 'stems') {
-        const report = await renderer.bounceStemsPackage(project, fileSlug, {
-          ...commonOptions,
-          format,
-          stemGrouping,
-          includeFullMix,
-          includeMetaJson,
-        });
+      if (targetMode === 'stems' || clipPackage) {
+        const report = targetMode === 'stems'
+          ? await renderer.bounceStemsPackage(project, fileSlug, {
+            ...commonOptions,
+            format,
+            stemGrouping,
+            includeFullMix,
+            includeMetaJson,
+            trackType,
+          })
+          : await renderer.bounceClipPackage(project, fileSlug, {
+            ...commonOptions,
+            format,
+            includeMetaJson,
+            trackType,
+          });
         if (report) {
           setLastStemsReport(report);
           setLastSingleMeta(null);
-          setStatus(t('exportAudioModal.status.stemsExported', { name: report.zipFileName, count: report.stems.length }));
+          if (report.packageKind === 'clip') {
+            setStatus(report.warnings.length > 0
+              ? t('exportAudioModal.status.clipExportedWithWarnings', {
+                name: report.zipFileName,
+                warnings: report.warnings.length,
+              })
+              : t('exportAudioModal.status.clipExported', { name: report.zipFileName }));
+          } else {
+            setStatus(report.warnings.length > 0
+              ? t('exportAudioModal.status.stemsExportedWithWarnings', {
+                name: report.zipFileName,
+                count: report.stems.length,
+                warnings: report.warnings.length,
+              })
+              : t('exportAudioModal.status.stemsExported', { name: report.zipFileName, count: report.stems.length }));
+          }
         }
       } else {
         const meta = await renderer.bounceAudio(project, fileSlug, format, commonOptions);
@@ -187,6 +249,12 @@ const ExportAudioModal: React.FC<ExportAudioModalProps> = ({ onClose }) => {
               </button>
               <button type="button" className="export-audio-preset-btn" onClick={() => applyPreset('rts_bgm_single')}>
                 {t('exportAudioModal.presets.rtsBgmSingle')}
+              </button>
+              <button type="button" className="export-audio-preset-btn" onClick={() => applyPreset('rts_stinger')}>
+                {t('exportAudioModal.presets.rtsStinger')}
+              </button>
+              <button type="button" className="export-audio-preset-btn" onClick={() => applyPreset('rts_ambience')}>
+                {t('exportAudioModal.presets.rtsAmbience')}
               </button>
               <button type="button" className="export-audio-preset-btn" onClick={() => applyPreset('sfx_3d_mono')}>
                 {t('exportAudioModal.presets.sfx3dMono')}
@@ -373,6 +441,17 @@ const ExportAudioModal: React.FC<ExportAudioModalProps> = ({ onClose }) => {
 
           {errorMsg && <div className="export-audio-error">{errorMsg}</div>}
 
+          {lastStemsReport && lastStemsReport.warnings.length > 0 && (
+            <div className="export-audio-warnings" role="status">
+              <div className="export-audio-warnings-title">{t('exportAudioModal.warnings.title')}</div>
+              <ul>
+                {lastStemsReport.warnings.map((warning, index) => (
+                  <li key={`${warning.code}-${index}`}>{bgmExportWarningText(warning, t)}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           {summaryMeta && (
             <div className="export-audio-summary">
               <div className="export-audio-summary-title">
@@ -380,6 +459,9 @@ const ExportAudioModal: React.FC<ExportAudioModalProps> = ({ onClose }) => {
               </div>
               <div className="export-audio-summary-grid">
                 <div><strong>BPM / Sig:</strong> {summaryMeta.bpm} / {summaryMeta.timeSignature.numerator}/{summaryMeta.timeSignature.denominator}</div>
+                {lastStemsReport && (
+                  <div><strong>{t('exportAudioModal.summary.trackType')}:</strong> {lastStemsReport.bgmMeta.track_type}</div>
+                )}
                 <div><strong>Bars / Beats:</strong> {summaryMeta.barCount} / {summaryMeta.beatCount}</div>
                 <div><strong>Duration:</strong> {summaryMeta.durationSeconds.toFixed(3)}s</div>
                 <div><strong>LUFS:</strong> {Number.isFinite(summaryMeta.integratedLufs) ? `${summaryMeta.integratedLufs.toFixed(1)} LUFS` : '—'}</div>

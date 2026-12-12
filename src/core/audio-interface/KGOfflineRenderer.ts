@@ -47,7 +47,6 @@ import { getInstVelaInstrument } from '../../util/instvela/instruments';
 import {
   applyGainAndCeiling,
   computeNormalizationGainDb,
-  createPlainAudioBuffer,
   downmixBufferToMono,
   encodeOgg,
   measureLoudness,
@@ -56,6 +55,16 @@ import {
   type AudioBufferLike,
   type LoudnessMetrics,
 } from '../../util/audioExportUtil';
+import {
+  adoptStemId,
+  alignAudioBuffers,
+  buildBgmMetaJson,
+  collectBgmExportWarnings,
+  rangeHasTempoChange,
+  type BgmExportWarning,
+  type BgmMetaJson,
+  type BgmTrackType,
+} from './bgmPackageMeta';
 
 export type ExportAudioFormat = 'wav' | 'ogg' | 'mp3';
 export type ExportRangeMode = 'auto' | 'loop' | 'project' | 'custom';
@@ -106,12 +115,18 @@ export interface ExportStemsPackageOptions extends RenderOptions {
   stemGrouping?: StemGroupingMode;
   includeFullMix?: boolean;
   includeMetaJson?: boolean;
+  trackType?: BgmTrackType;
+  /** Prelude before the loop, in seconds. Written as Godot `loop_offset`. Default 0. */
+  loopOffsetSeconds?: number;
 }
 
 export interface ExportStemsPackageReport {
   zipFileName: string;
   meta: ExportAudioMetadata;
   stems: ExportStemEntry[];
+  bgmMeta: BgmMetaJson;
+  warnings: BgmExportWarning[];
+  packageKind: 'stems' | 'clip';
 }
 
 export interface RenderingEvent {
@@ -871,6 +886,115 @@ export class KGOfflineRenderer {
   }
 
   /**
+   * Render one mixed clip (Stinger or Ambience) and download a zip with the audio file plus `bgm_meta.json`.
+   * These clips are not vertical stem stacks; Godot still needs `track_type`, BPM, and loop flags.
+   */
+  public async bounceClipPackage(
+    project: KGProject,
+    baseName?: string,
+    options?: ExportStemsPackageOptions,
+  ): Promise<ExportStemsPackageReport | null> {
+    if (this._isRendering) {
+      console.warn('Already rendering, ignoring clip package request');
+      return null;
+    }
+
+    const format: ExportAudioFormat = options?.format ?? 'ogg';
+    const trackType = options?.trackType ?? 'loop';
+    const slug = sanitizeFileSlug(baseName ?? project.getName() ?? 'rts_bgm');
+    const audioInterface = KGAudioInterface.instance();
+    const activeTracks = project.getTracks().filter(track => {
+      return !audioInterface.getTrackMuted(track.getId().toString());
+    });
+    if (activeTracks.length === 0) {
+      throw new Error('No unmuted tracks available for clip export.');
+    }
+
+    this._isRendering = true;
+    this.emitRenderingEvent({ type: 'start', message: `Rendering ${trackType} clip...` });
+
+    try {
+      const { buffer, meta } = await this.renderProcessedAudio(project, options);
+      const shouldNormalize = typeof options?.normalizeLufs === 'number' && Number.isFinite(options.normalizeLufs);
+      const ceilingDb = options?.peakCeilingDb !== undefined
+        ? options.peakCeilingDb
+        : (shouldNormalize ? -1.0 : null);
+      const fileName = `${slug}.${format}`;
+      const stemEntry: ExportStemEntry = {
+        stemId: trackType,
+        fileName,
+        trackNames: activeTracks.map(track => track.getName()),
+        integratedLufs: Number.isFinite(meta.integratedLufs) ? Number(meta.integratedLufs.toFixed(2)) : -Infinity,
+        truePeakDb: Number.isFinite(meta.truePeakDb) ? Number(meta.truePeakDb.toFixed(2)) : -Infinity,
+      };
+      const warnings = collectBgmExportWarnings({
+        stemFrameCounts: [{ stemId: trackType, frames: buffer.length }],
+        alignedFrames: buffer.length,
+        tempoChanged: rangeHasTempoChange(
+          projectTempoPoints(project),
+          meta.startTick,
+          meta.endTick,
+          meta.bpm,
+        ),
+        bpm: meta.bpm,
+        barCount: meta.barCount,
+        truePeakDb: meta.truePeakDb,
+        peakCeilingDb: ceilingDb,
+      });
+      const bgmMeta = buildBgmMetaJson({
+        trackSlug: slug,
+        format,
+        trackType,
+        bpm: meta.bpm,
+        timeSignature: meta.timeSignature,
+        barCount: meta.barCount,
+        beatCount: meta.beatCount,
+        durationSeconds: meta.durationSeconds,
+        sampleRate: meta.sampleRate,
+        channels: meta.channels,
+        seamlessLoop: meta.seamlessLoop,
+        loopOffsetSeconds: options?.loopOffsetSeconds,
+        totalFrames: buffer.length,
+        integratedLufs: meta.integratedLufs,
+        truePeakDb: meta.truePeakDb,
+        linkedGainDb: meta.appliedGainDb,
+        fullMixFile: fileName,
+        stems: [{
+          stemId: stemEntry.stemId,
+          fileName: stemEntry.fileName,
+          trackNames: stemEntry.trackNames,
+          integratedLufs: stemEntry.integratedLufs,
+          truePeakDb: stemEntry.truePeakDb,
+        }],
+      });
+
+      const { blob } = await this.encodeBufferToBlob(buffer, format, options);
+      const zip = new JSZip();
+      zip.file(fileName, blob);
+      zip.file('bgm_meta.json', JSON.stringify(bgmMeta, null, 2));
+      const zipBlob = await zip.generateAsync({ type: 'blob' });
+      const zipFileName = `${slug}.zip`;
+      this.triggerDownload(zipBlob, zipFileName);
+
+      this.emitRenderingEvent({ type: 'end', message: 'Clip package export complete' });
+      return {
+        zipFileName,
+        meta,
+        stems: [stemEntry],
+        bgmMeta,
+        warnings,
+        packageKind: 'clip',
+      };
+    } catch (error) {
+      console.error('Bounce clip package failed:', error);
+      this.emitRenderingEvent({ type: 'error', message: String(error) });
+      throw error;
+    } finally {
+      this._isRendering = false;
+    }
+  }
+
+  /**
    * Render the project and download as a WAV file.
    */
   public async bounceToWav(project: KGProject, fileName?: string, options?: RenderOptions): Promise<void> {
@@ -922,34 +1046,41 @@ export class KGOfflineRenderer {
       throw new Error('No unmuted tracks available for stem export.');
     }
 
-    // Group tracks by stemGroup (or 1-to-1 per track)
+    const identityWarnings: BgmExportWarning[] = [];
     const groups = new Map<string, { trackIds: Set<string>; trackNames: string[] }>();
     if (stemGrouping === 'per_track') {
       for (const track of activeTracks) {
-        const stemKey = sanitizeFileSlug(track.getName() || `track_${track.getId()}`);
-        let uniqueKey = stemKey;
-        let suffix = 2;
-        while (groups.has(uniqueKey)) {
-          uniqueKey = `${stemKey}_${suffix++}`;
-        }
-        groups.set(uniqueKey, {
+        const { stemId, warnings } = adoptStemId(
+          track.getName(),
+          new Set(groups.keys()),
+          `track_${track.getId()}`,
+        );
+        identityWarnings.push(...warnings);
+        groups.set(stemId, {
           trackIds: new Set([track.getId().toString()]),
           trackNames: [track.getName()],
         });
       }
     } else {
+      const resolvedStemIds = new Map<string, string>();
       for (const track of activeTracks) {
         const stemKey = track.getStemGroup() ?? 'ungrouped';
-        const existing = groups.get(stemKey);
-        if (existing) {
-          existing.trackIds.add(track.getId().toString());
-          existing.trackNames.push(track.getName());
-        } else {
-          groups.set(stemKey, {
-            trackIds: new Set([track.getId().toString()]),
-            trackNames: [track.getName()],
-          });
+        const resolved = resolvedStemIds.get(stemKey);
+        if (resolved) {
+          const existing = groups.get(resolved);
+          if (existing) {
+            existing.trackIds.add(track.getId().toString());
+            existing.trackNames.push(track.getName());
+            continue;
+          }
         }
+        const { stemId, warnings } = adoptStemId(stemKey, new Set(groups.keys()));
+        identityWarnings.push(...warnings);
+        resolvedStemIds.set(stemKey, stemId);
+        groups.set(stemId, {
+          trackIds: new Set([track.getId().toString()]),
+          trackNames: [track.getName()],
+        });
       }
     }
 
@@ -990,12 +1121,15 @@ export class KGOfflineRenderer {
         renderedStems.push({ stemId, trackNames: group.trackNames, buffer, meta });
       }
 
-      // Pad/align all stem buffers to the exact same frame count (defensive)
-      const targetFrames = renderedStems[0].buffer.length;
+      // Keep every stem the same length for Godot. Pad up to the longest stem
+      // instead of truncating later stems to whichever buffer happened to render first.
+      const preAlignFrames = renderedStems.map(stem => ({ stemId: stem.stemId, frames: stem.buffer.length }));
+      const aligned = alignAudioBuffers(renderedStems.map(stem => stem.buffer));
+      const targetFrames = aligned.totalFrames;
       const sampleRate = renderedStems[0].buffer.sampleRate;
-      const alignedStems = renderedStems.map(item => ({
+      const alignedStems = renderedStems.map((item, index) => ({
         ...item,
-        buffer: alignBufferLength(item.buffer, targetFrames),
+        buffer: aligned.buffers[index],
       }));
 
       // Measure combined mix loudness for linked normalization
@@ -1061,32 +1195,52 @@ export class KGOfflineRenderer {
         appliedGainDb: linkedGainDb,
       };
 
-      if (includeMetaJson) {
-        const godotMeta = {
-          track_slug: slug,
-          format: ext,
+      const warnings = [
+        ...identityWarnings,
+        ...collectBgmExportWarnings({
+          stemFrameCounts: preAlignFrames,
+          alignedFrames: targetFrames,
+          tempoChanged: rangeHasTempoChange(
+            projectTempoPoints(project),
+            baseMeta.startTick,
+            baseMeta.endTick,
+            baseMeta.bpm,
+          ),
           bpm: packageMeta.bpm,
-          time_signature: `${packageMeta.timeSignature.numerator}/${packageMeta.timeSignature.denominator}`,
-          bar_beats: packageMeta.timeSignature.numerator,
-          bar_count: packageMeta.barCount,
-          beat_count: packageMeta.beatCount,
-          duration_seconds: Number(packageMeta.durationSeconds.toFixed(6)),
-          sample_rate: packageMeta.sampleRate,
-          channels: packageMeta.channels,
-          seamless_loop: packageMeta.seamlessLoop,
-          integrated_lufs: Number.isFinite(packageMeta.integratedLufs) ? Number(packageMeta.integratedLufs.toFixed(2)) : null,
-          true_peak_db: Number.isFinite(packageMeta.truePeakDb) ? Number(packageMeta.truePeakDb.toFixed(2)) : null,
-          linked_gain_db: Number(packageMeta.appliedGainDb.toFixed(2)),
-          full_mix_file: includeFullMix ? `${slug}.${ext}` : null,
-          stems: stemEntries.map(s => ({
-            stem_id: s.stemId,
-            file: s.fileName,
-            tracks: s.trackNames,
-            integrated_lufs: Number.isFinite(s.integratedLufs) ? s.integratedLufs : null,
-            true_peak_db: Number.isFinite(s.truePeakDb) ? s.truePeakDb : null,
-          })),
-        };
-        zip.file('bgm_meta.json', JSON.stringify(godotMeta, null, 2));
+          barCount: packageMeta.barCount,
+          truePeakDb: packageMeta.truePeakDb,
+          peakCeilingDb: ceilingDb,
+        }),
+      ];
+      const bgmMeta = buildBgmMetaJson({
+        trackSlug: slug,
+        format: ext,
+        trackType: options?.trackType ?? 'loop',
+        bpm: packageMeta.bpm,
+        timeSignature: packageMeta.timeSignature,
+        barCount: packageMeta.barCount,
+        beatCount: packageMeta.beatCount,
+        durationSeconds: packageMeta.durationSeconds,
+        sampleRate: packageMeta.sampleRate,
+        channels: packageMeta.channels,
+        seamlessLoop: packageMeta.seamlessLoop,
+        loopOffsetSeconds: options?.loopOffsetSeconds,
+        totalFrames: targetFrames,
+        integratedLufs: packageMeta.integratedLufs,
+        truePeakDb: packageMeta.truePeakDb,
+        linkedGainDb: packageMeta.appliedGainDb,
+        fullMixFile: includeFullMix ? `${slug}.${ext}` : null,
+        stems: stemEntries.map(stem => ({
+          stemId: stem.stemId,
+          fileName: stem.fileName,
+          trackNames: stem.trackNames,
+          integratedLufs: stem.integratedLufs,
+          truePeakDb: stem.truePeakDb,
+        })),
+      });
+
+      if (includeMetaJson) {
+        zip.file('bgm_meta.json', JSON.stringify(bgmMeta, null, 2));
       }
 
       const zipBlob = await zip.generateAsync({ type: 'blob' });
@@ -1098,6 +1252,9 @@ export class KGOfflineRenderer {
         zipFileName,
         meta: packageMeta,
         stems: stemEntries,
+        bgmMeta,
+        warnings,
+        packageKind: 'stems',
       };
     } catch (error) {
       console.error('Bounce stems package failed:', error);
@@ -1117,16 +1274,15 @@ function sanitizeFileSlug(name: string): string {
   return cleaned.length > 0 ? cleaned : 'bounce';
 }
 
-function alignBufferLength(buffer: AudioBufferLike, targetFrames: number): AudioBufferLike {
-  if (buffer.length === targetFrames) return buffer;
-  const out: Float32Array[] = [];
-  for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
-    const src = buffer.getChannelData(ch);
-    const dst = new Float32Array(targetFrames);
-    dst.set(src.subarray(0, Math.min(src.length, targetFrames)), 0);
-    out.push(dst);
-  }
-  return createPlainAudioBuffer(out, buffer.sampleRate);
+function projectTempoPoints(project: KGProject): Array<{ tick: number; bpm: number }> {
+  const timeSignature = project.getTimeSignature();
+  const ticksPerBar = timeSignature.numerator * 960 * (4 / timeSignature.denominator);
+  const tempoTrack = findGlobalTrackByType(project, GlobalTrackType.Tempo);
+  if (!tempoTrack) return [];
+  return getSortedTempoRegions(tempoTrack, ticksPerBar).map(region => ({
+    tick: region.getStartTick(),
+    bpm: region.getBpm(),
+  }));
 }
 
 function shouldPlay(trackInfo: { muted: boolean; solo: boolean }, hasSoloedTracks: boolean): boolean {

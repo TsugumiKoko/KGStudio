@@ -187,6 +187,29 @@
   font-size: 12px;
 }
 
+.export-audio-warnings {
+  padding: 8px 10px;
+  background-color: #3a2e14;
+  border: 1px solid #8a6a2c;
+  border-radius: 6px;
+  color: #ffe0a3;
+  font-size: 12px;
+}
+
+.export-audio-warnings-title {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.export-audio-warnings ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.export-audio-warnings li + li {
+  margin-top: 4px;
+}
+
 .export-audio-summary {
   padding: 10px 12px;
   background-color: #1c2e24;

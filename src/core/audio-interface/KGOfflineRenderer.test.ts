@@ -452,3 +452,299 @@ describe('renderToBuffer bounce range', () => {
     expect(meta.channels).toBe(1);
   });
 });
+
+function offlineBuffer(length: number, sampleRate: number, amplitude = 0.05) {
+  const channel = () => new Float32Array(length).fill(amplitude);
+  const audio = createMockAudioBuffer(
+    { numberOfChannels: 2, sampleRate, length },
+    [channel(), channel()],
+  );
+  return {
+    duration: length / sampleRate,
+    numberOfChannels: 2,
+    get: () => audio,
+  };
+}
+
+describe('bounceStemsPackage bgm meta', () => {
+  beforeEach(() => {
+    offlineMock.mockReset();
+    configGetMock.mockImplementation((key: string) => {
+      if (key === 'audio.bounce_starts_from_beat_1') return true;
+      if (key === 'audio.midi_automation_interpolation_interval_ms') return 10;
+      return null;
+    });
+    (KGOfflineRenderer as unknown as { _instance: KGOfflineRenderer | null })._instance = null;
+  });
+
+  it('writes v1 bgm_meta fields and keeps the legacy stem metadata', async () => {
+    offlineMock.mockResolvedValue(offlineBuffer(250, 100));
+    const macro = createMockMidiTrack({ id: 1, name: 'Pad' });
+    const skirmish = createMockMidiTrack({ id: 2, name: 'Drums' });
+    macro.setStemGroup('macro');
+    skirmish.setStemGroup('skirmish');
+    const project = createMockProject({ bpm: 120, tracks: [macro, skirmish] });
+
+    const report = await KGOfflineRenderer.instance().bounceStemsPackage(project, 'rts_bgm_test', {
+      format: 'wav',
+      sampleRate: 100,
+      channels: 2,
+      tailSeconds: 0,
+      rangeMode: 'custom',
+      customBarRange: [0, 0],
+      loopExportMode: 'seamless_wrap',
+      normalizeLufs: null,
+      peakCeilingDb: null,
+      includeFullMix: true,
+      includeMetaJson: true,
+      loopOffsetSeconds: 0.75,
+    });
+
+    expect(report).not.toBeNull();
+    expect(report?.warnings).toEqual([]);
+    expect(report?.bgmMeta).toMatchObject({
+      schema_version: 1,
+      track_type: 'loop',
+      track_slug: 'rts_bgm_test',
+      format: 'wav',
+      bpm: 120,
+      time_signature: '4/4',
+      bar_beats: 4,
+      bar_count: 1,
+      beat_count: 4,
+      duration_seconds: 2,
+      sample_rate: 100,
+      channels: 2,
+      seamless_loop: true,
+      loop_offset_seconds: 0.75,
+      total_frames: 200,
+      full_mix_file: 'rts_bgm_test.wav',
+      linked_gain_db: 0,
+    });
+    expect(report?.bgmMeta.stems.map(stem => stem.layer_index)).toEqual([0, 1]);
+    expect(report?.bgmMeta.stems[0]).toMatchObject({
+      stem_id: 'macro',
+      file: 'rts_bgm_test_macro.wav',
+      tracks: ['Pad'],
+    });
+    expect(report?.bgmMeta.stems[1]).toMatchObject({
+      stem_id: 'skirmish',
+      file: 'rts_bgm_test_skirmish.wav',
+      tracks: ['Drums'],
+    });
+    expect(typeof report?.bgmMeta.integrated_lufs).toBe('number');
+  });
+
+  it('writes loop_offset 0 because Godot OGG has no loop end', async () => {
+    offlineMock.mockResolvedValue(offlineBuffer(250, 100));
+    const macro = createMockMidiTrack({ id: 1, name: 'Pad' });
+    macro.setStemGroup('macro');
+    const project = createMockProject({ bpm: 120, tracks: [macro] });
+
+    const report = await KGOfflineRenderer.instance().bounceStemsPackage(project, 'rts_bgm_test', {
+      format: 'wav',
+      sampleRate: 100,
+      tailSeconds: 0,
+      rangeMode: 'custom',
+      customBarRange: [0, 0],
+      loopExportMode: 'standard',
+      normalizeLufs: null,
+      peakCeilingDb: null,
+    });
+
+    expect(report?.bgmMeta).toMatchObject({
+      seamless_loop: false,
+      loop_offset_seconds: 0,
+      total_frames: 250,
+    });
+    expect(report?.bgmMeta).not.toHaveProperty('loop_end_frame');
+  });
+
+  it('warns and zero-pads to the longest stem instead of truncating it', async () => {
+    offlineMock
+      .mockResolvedValueOnce(offlineBuffer(40, 1000))
+      .mockResolvedValueOnce(offlineBuffer(80, 1000));
+    const macro = createMockMidiTrack({ id: 1, name: 'Pad' });
+    const skirmish = createMockMidiTrack({ id: 2, name: 'Drums' });
+    macro.setStemGroup('macro');
+    skirmish.setStemGroup('skirmish');
+    const project = createMockProject({ bpm: 120, tracks: [macro, skirmish] });
+
+    const report = await KGOfflineRenderer.instance().bounceStemsPackage(project, 'rts_bgm_test', {
+      format: 'wav',
+      sampleRate: 1000,
+      tailSeconds: 0,
+      rangeMode: 'custom',
+      customBarRange: [0, 0],
+      loopExportMode: 'standard',
+      normalizeLufs: null,
+      peakCeilingDb: null,
+    });
+
+    expect(report?.bgmMeta.total_frames).toBe(80);
+    expect(report?.warnings).toEqual([
+      {
+        code: 'stem_frame_mismatch',
+        params: { detail: 'macro=40, skirmish=80', frames: 80 },
+      },
+    ]);
+  });
+
+  it('warns when a tempo change falls inside the exported bars', async () => {
+    offlineMock.mockResolvedValue(offlineBuffer(16, 1000));
+    const macro = createMockMidiTrack({ id: 1, name: 'Pad' });
+    macro.setStemGroup('macro');
+    const project = createMockProject({ bpm: 120, tracks: [macro] });
+    setTempoRegions(project, [
+      new KGTempoRegion('tempo-b', 'tempo-track', 0, 90, 1, 1, 3840),
+    ]);
+
+    const report = await KGOfflineRenderer.instance().bounceStemsPackage(project, 'rts_bgm_test', {
+      format: 'wav',
+      sampleRate: 1000,
+      tailSeconds: 0,
+      rangeMode: 'custom',
+      customBarRange: [0, 3],
+      loopExportMode: 'standard',
+      normalizeLufs: null,
+      peakCeilingDb: null,
+    });
+
+    expect(report?.warnings.map(warning => warning.code)).toEqual(['tempo_change']);
+    expect(report?.warnings[0].params).toEqual({ bpm: 120 });
+  });
+
+  it('warns when the mixed true peak exceeds the ceiling', async () => {
+    offlineMock.mockResolvedValue(offlineBuffer(32, 8000, 1.5));
+    const macro = createMockMidiTrack({ id: 1, name: 'Pad' });
+    macro.setStemGroup('macro');
+    const project = createMockProject({ bpm: 120, tracks: [macro] });
+
+    const report = await KGOfflineRenderer.instance().bounceStemsPackage(project, 'rts_bgm_test', {
+      format: 'wav',
+      sampleRate: 8000,
+      tailSeconds: 0,
+      rangeMode: 'custom',
+      customBarRange: [0, 0],
+      loopExportMode: 'standard',
+      normalizeLufs: null,
+      peakCeilingDb: null,
+    });
+
+    expect(report?.warnings.map(warning => warning.code)).toEqual(['true_peak_exceeded']);
+    expect(Number(report?.warnings[0].params.peak)).toBeGreaterThan(0);
+    expect(report?.warnings[0].params.ceiling).toBe('0.00');
+  });
+
+  it('warns for illegal and duplicate per-track stem names', async () => {
+    offlineMock.mockResolvedValue(offlineBuffer(16, 1000));
+    const project = createMockProject({
+      bpm: 120,
+      tracks: [
+        createMockMidiTrack({ id: 1, name: 'Oh No!' }),
+        createMockMidiTrack({ id: 2, name: 'Oh No!' }),
+      ],
+    });
+
+    const report = await KGOfflineRenderer.instance().bounceStemsPackage(project, 'rts_bgm_test', {
+      format: 'wav',
+      sampleRate: 1000,
+      tailSeconds: 0,
+      stemGrouping: 'per_track',
+      rangeMode: 'custom',
+      customBarRange: [0, 0],
+      loopExportMode: 'standard',
+      normalizeLufs: null,
+      peakCeilingDb: null,
+    });
+
+    expect(report?.bgmMeta.stems.map(stem => stem.stem_id)).toEqual(['oh_no', 'oh_no_2']);
+    expect(report?.warnings.map(warning => warning.code)).toEqual([
+      'invalid_stem_name',
+      'invalid_stem_name',
+      'duplicate_stem_name',
+    ]);
+    expect(report?.warnings[1].params.exportedId).toBe('oh_no_2');
+    expect(report?.warnings[2].params.exportedId).toBe('oh_no_2');
+  });
+});
+
+describe('bounceClipPackage', () => {
+  beforeEach(() => {
+    offlineMock.mockReset();
+    configGetMock.mockImplementation((key: string) => {
+      if (key === 'audio.bounce_starts_from_beat_1') return true;
+      if (key === 'audio.midi_automation_interpolation_interval_ms') return 10;
+      return null;
+    });
+    (KGOfflineRenderer as unknown as { _instance: KGOfflineRenderer | null })._instance = null;
+  });
+
+  it('exports a stinger clip without a loop and with track_type stinger', async () => {
+    offlineMock.mockResolvedValue(offlineBuffer(250, 100));
+    const track = createMockMidiTrack({ id: 1, name: 'Hit' });
+    const project = createMockProject({ bpm: 120, tracks: [track] });
+
+    const report = await KGOfflineRenderer.instance().bounceClipPackage(project, 'rts_bgm_stinger_test', {
+      format: 'wav',
+      sampleRate: 100,
+      tailSeconds: 0,
+      rangeMode: 'custom',
+      customBarRange: [0, 0],
+      loopExportMode: 'standard',
+      normalizeLufs: null,
+      peakCeilingDb: -1,
+      trackType: 'stinger',
+    });
+
+    expect(report?.packageKind).toBe('clip');
+    expect(report?.zipFileName).toBe('rts_bgm_stinger_test.zip');
+    expect(report?.bgmMeta).toMatchObject({
+      track_type: 'stinger',
+      track_slug: 'rts_bgm_stinger_test',
+      seamless_loop: false,
+      loop_offset_seconds: 0,
+      total_frames: 250,
+      full_mix_file: 'rts_bgm_stinger_test.wav',
+    });
+    expect(report?.bgmMeta.stems).toEqual([
+      expect.objectContaining({
+        stem_id: 'stinger',
+        layer_index: 0,
+        file: 'rts_bgm_stinger_test.wav',
+        tracks: ['Hit'],
+      }),
+    ]);
+  });
+
+  it('exports an ambience clip as a seamless loop', async () => {
+    offlineMock.mockResolvedValue(offlineBuffer(250, 100));
+    const track = createMockMidiTrack({ id: 1, name: 'Bed' });
+    const project = createMockProject({ bpm: 120, tracks: [track] });
+
+    const report = await KGOfflineRenderer.instance().bounceClipPackage(project, 'rts_amb_test', {
+      format: 'wav',
+      sampleRate: 100,
+      tailSeconds: 0,
+      rangeMode: 'custom',
+      customBarRange: [0, 0],
+      loopExportMode: 'seamless_wrap',
+      normalizeLufs: null,
+      peakCeilingDb: -3,
+      trackType: 'ambience',
+    });
+
+    expect(report?.bgmMeta).toMatchObject({
+      track_type: 'ambience',
+      seamless_loop: true,
+      loop_offset_seconds: 0,
+      total_frames: 200,
+      full_mix_file: 'rts_amb_test.wav',
+    });
+    expect(report?.bgmMeta).not.toHaveProperty('loop_end_frame');
+    expect(report?.bgmMeta.stems[0]).toMatchObject({
+      stem_id: 'ambience',
+      layer_index: 0,
+    });
+  });
+});
