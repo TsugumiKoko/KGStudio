@@ -5,6 +5,7 @@ import { fxDefaultsConfigPlugin } from './build/fxDefaultsConfigPlugin';
 import { geminiProxyPlugin } from './build/geminiProxyPlugin';
 import { tokenLinkProxyPlugin } from './build/tokenLinkProxyPlugin';
 import { localMcpPlugin } from './build/mcpPlugin';
+import { projectSyncPlugin } from './build/projectSyncPlugin';
 import { HF_CREDENTIAL_FILE, huggingFaceModelPlugin } from './build/huggingFaceModelPlugin';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -17,7 +18,7 @@ const version = packageJson.version;
 
 // https://vite.dev/config/
 export default defineConfig(({ mode, command }) => ({
-  plugins: [react(), fxDefaultsConfigPlugin(), instrumentImagesPlugin(), huggingFaceModelPlugin(), geminiProxyPlugin(), tokenLinkProxyPlugin(), ...(mode === 'mcp' && command === 'serve' ? [localMcpPlugin()] : [])],
+  plugins: [react(), fxDefaultsConfigPlugin(), instrumentImagesPlugin(), huggingFaceModelPlugin(), geminiProxyPlugin(), tokenLinkProxyPlugin(), ...(command === 'serve' ? [projectSyncPlugin({ root: __dirname })] : []), ...(mode === 'mcp' && command === 'serve' ? [localMcpPlugin()] : [])],
   base: '/kgstudio/',
   define: {
     __APP_VERSION__: JSON.stringify(version),
@@ -36,6 +37,9 @@ export default defineConfig(({ mode, command }) => ({
   server: {
     host: mode === 'mcp' ? '127.0.0.1' : true,
     fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', HF_CREDENTIAL_FILE] },
+    // `projects/` is written by projectSyncPlugin on every save; watching it would
+    // bounce the dev server on each keystroke-level save.
+    watch: { ignored: ['**/projects/**'] },
     headers: {
       'Cross-Origin-Opener-Policy': 'same-origin',
       'Cross-Origin-Embedder-Policy': 'require-corp',

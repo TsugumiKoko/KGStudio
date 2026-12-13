@@ -640,7 +640,13 @@ export class KGOfflineRenderer {
                   renderStartTick,
                 );
 
+                // Tone's offline Transport can invoke a one-off event twice when its
+                // transport time lands exactly on a clock block boundary (~1e-11 apart).
+                // A buffer source may only be started once, so make the callback idempotent.
+                let noteStarted = false;
                 context.transport.schedule((time) => {
+                  if (noteStarted) return;
+                  noteStarted = true;
                   source.start(time, 0, noteDuration, velocity);
                 }, ticksToOfflineTransportTime(effectiveStartTick, renderStartTick));
               }
@@ -721,7 +727,10 @@ export class KGOfflineRenderer {
           const source = new Tone.ToneBufferSource(toneBuffer);
           source.connect(regionOutput);
 
+          let regionStarted = false;
           context.transport.schedule((time) => {
+            if (regionStarted) return;
+            regionStarted = true;
             source.start(time, clipStartOffsetSeconds, effectiveDurationSeconds);
           }, regionStartTime);
         }

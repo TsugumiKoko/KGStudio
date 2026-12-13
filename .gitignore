@@ -36,3 +36,4 @@ src/audio-debug.ts
 
 # temp output
 output/
+/.workbuddy

@@ -30,7 +30,15 @@ This repository (`TsugumiKoko/KGStudio`) is a **personal fork** of [`valkgardr/K
 - **These providers only work when running the app via the local Vite server** (`npm run dev` / `npm run preview`), not on a static host such as GitHub Pages.
   这些提供商仅在通过本地 Vite 服务运行时可用，纯静态部署（如 GitHub Pages）不可用。
 
-### 3. Misc / 其他
+### 3. Project source mirrored into the repo (dev server only) / 工程源码落到仓库目录
+- **Why**: OPFS is invisible to git, and exporting `.kgstudio` bundles by hand makes the project impossible to version or move between machines.
+- `build/projectSyncPlugin.ts` exposes a dev-only `POST /__kgstudio__/project-sync`; `KGProjectStorage.save()` posts the serialized `project.json` there and the dev server writes `projects/<ProjectName>/project.json` + `meta.json` atomically.
+- Read side: the same plugin serves `GET /__kgstudio__/projects` and `GET /__kgstudio__/projects/<name>`; `listWithMeta()` merges repo entries (tagged `source: 'repo'`) and `load()` falls back to the repo when OPFS has no folder. Any browser pointed at the dev server sees the archived projects without importing.
+- Plain-text JSON → real `git diff` for musical changes. Import back via Toolbar → Import → `.json` also still works.
+- Dev only (`apply: 'serve'`, guarded by `import.meta.env.DEV`, failures are silent). `projects/` is excluded from Vite's watcher to avoid reload loops on save.
+- **只在本地开发服务器生效**，静态部署与 `vite build` 产物不含该通道；只同步 JSON，不同步 `media/`。
+
+### 4. Misc / 其他
 - Track context-menu overflow fix; zh_cn / zh_hk / fr / en i18n strings added for the above.
 
 ## Syncing with upstream / 同步上游

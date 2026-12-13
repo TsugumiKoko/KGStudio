@@ -18,6 +18,8 @@ export interface ProjectMeta {
   createdAt: number;
   updatedAt: number;
   deletedAt?: number | null;
+  /** `repo` when the entry only exists in the repo archive under `projects/`, not in this browser's OPFS. */
+  source?: 'repo';
 }
 
 /**
@@ -120,10 +122,37 @@ export class KGProjectStorage {
       meta = { name, createdAt: now, updatedAt: now };
     }
     await this.writeFile(projectDir, OPFS_CONSTANTS.METADATA_FILE, JSON.stringify(meta, null, 2));
+
+    await this.mirrorToRepo(name, projectJson);
+  }
+
+  /**
+   * Dev-only: mirror the saved project.json into the repository's `projects/<name>/`
+   * folder through the `projectSyncPlugin` dev-server endpoint, so the versioned
+   * source of truth lives next to the code instead of only in OPFS.
+   * Best-effort: a missing endpoint (production build, static host, tests) is ignored.
+   */
+  private async mirrorToRepo(name: string, projectJson: string): Promise<void> {
+    if (!import.meta.env.DEV || typeof fetch !== 'function') return;
+    try {
+      const response = await fetch('/__kgstudio__/project-sync', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-kgstudio-project': encodeURIComponent(name) },
+        body: projectJson,
+      });
+      if (!response.ok) {
+        console.warn(`[project-sync] "${name}" not mirrored (HTTP ${response.status}).`);
+      }
+    } catch (error) {
+      console.warn(`[project-sync] "${name}" not mirrored:`, error);
+    }
   }
 
   /**
    * Load a project by name. Runs the project upgrader on the loaded data.
+   * If OPFS has no such folder, falls back to the repo archive served by the dev
+   * server (`projects/<name>/project.json`), so a project committed to git opens
+   * in any browser pointed at the local dev server.
    */
   public async load(name: string): Promise<KGProject | null> {
     this.ensureInitialized();
@@ -131,19 +160,48 @@ export class KGProjectStorage {
     try {
       const projectDir = await this.projectsDirHandle!.getDirectoryHandle(name);
       const projectJson = await this.readFile(projectDir, OPFS_CONSTANTS.PROJECT_FILE);
-      const plainData = JSON.parse(projectJson);
-
-      const instance = plainToInstance(KGProject, plainData);
-      const project = Array.isArray(instance) ? instance[0] || null : instance;
-
-      if (!project) return null;
-
-      project.setName(name);
-      const upgradedProject = upgradeProjectToLatest(project);
-      upgradedProject.refreshMetronomeTrack();
-      return upgradedProject;
+      return this.deserializeProject(name, projectJson);
     } catch (error) {
-      console.error(`Error loading project "${name}":`, error);
+      const fromRepo = await this.fetchRepoProjectJson(name);
+      if (fromRepo === null) {
+        console.error(`Error loading project "${name}":`, error);
+        return null;
+      }
+      return this.deserializeProject(name, fromRepo);
+    }
+  }
+
+  private deserializeProject(name: string, projectJson: string): KGProject | null {
+    const plainData = JSON.parse(projectJson);
+    const instance = plainToInstance(KGProject, plainData);
+    const project = Array.isArray(instance) ? instance[0] || null : instance;
+    if (!project) return null;
+    project.setName(name);
+    const upgradedProject = upgradeProjectToLatest(project);
+    upgradedProject.refreshMetronomeTrack();
+    return upgradedProject;
+  }
+
+  /** Dev-only: the repo-backed project list, or [] outside the dev server. */
+  private async fetchRepoProjects(): Promise<ProjectMeta[]> {
+    if (!import.meta.env.DEV || typeof fetch !== 'function') return [];
+    try {
+      const response = await fetch('/__kgstudio__/projects', { headers: { accept: 'application/json' } });
+      if (!response.ok) return [];
+      const data = await response.json() as { projects?: ProjectMeta[] };
+      return Array.isArray(data.projects) ? data.projects : [];
+    } catch {
+      return [];
+    }
+  }
+
+  /** Dev-only: raw project.json for an archived project, or null. */
+  private async fetchRepoProjectJson(name: string): Promise<string | null> {
+    if (!import.meta.env.DEV || typeof fetch !== 'function') return null;
+    try {
+      const response = await fetch(`/__kgstudio__/projects/${encodeURIComponent(name)}`);
+      return response.ok ? await response.text() : null;
+    } catch {
       return null;
     }
   }
@@ -187,6 +245,14 @@ export class KGProjectStorage {
         } catch {
           // Skip folders without a valid meta.json (e.g. temporary unsaved projects)
         }
+      }
+    }
+    if (!deleted) {
+      // Merge projects archived in the repo that this browser profile has never opened.
+      const known = new Set(results.map(meta => meta.name));
+      for (const repoMeta of await this.fetchRepoProjects()) {
+        if (known.has(repoMeta.name)) continue;
+        results.push({ ...repoMeta, deletedAt: null, source: 'repo' });
       }
     }
     return results.sort((a, b) => b.updatedAt - a.updatedAt);
