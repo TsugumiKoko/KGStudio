@@ -1234,104 +1234,7 @@
             [],
             [],
             [],
-            [
-              {
-                "id": "KGMidiControllerEvent_1797166814713_xqf4qg6uz",
-                "tick": 0,
-                "value": 64,
-                "selected": false
-              },
-              {
-                "id": "KGMidiControllerEvent_1797166814713_7abblqv59",
-                "tick": 7680,
-                "value": 74,
-                "selected": false
-              },
-              {
-                "id": "KGMidiControllerEvent_1797166814713_r005ttv9v",
-                "tick": 15360,
-                "value": 68,
-                "selected": false
-              },
-              {
-                "id": "KGMidiControllerEvent_1797166814713_ljvi79sss",
-                "tick": 23040,
-                "value": 82,
-                "selected": false
-              },
-              {
-                "id": "KGMidiControllerEvent_1797166814713_958ggyg6y",
-                "tick": 30720,
-                "value": 70,
-                "selected": false
-              },
-              {
-                "id": "KGMidiControllerEvent_1797166814713_ag1se9ys6",
-                "tick": 38400,
-                "value": 90,
-                "selected": false
-              },
-              {
-                "id": "KGMidiControllerEvent_1797166814713_ylrc5r2go",
-                "tick": 46080,
-                "value": 72,
-                "selected": false
-              },
-              {
-                "id": "KGMidiControllerEvent_1797166814713_nm320j8v7",
-                "tick": 53760,
-                "value": 80,
-                "selected": false
-              },
-              {
-                "id": "KGMidiControllerEvent_1797166814713_6qf6niqla",
-                "tick": 61440,
-                "value": 66,
-                "selected": false
-              },
-              {
-                "id": "KGMidiControllerEvent_1797166814713_rz4l7i941",
-                "tick": 69120,
-                "value": 78,
-                "selected": false
-              },
-              {
-                "id": "KGMidiControllerEvent_1797166814713_bqwnx67tw",
-                "tick": 76800,
-                "value": 70,
-                "selected": false
-              },
-              {
-                "id": "KGMidiControllerEvent_1797166814713_9rqhpdgwr",
-                "tick": 84480,
-                "value": 86,
-                "selected": false
-              },
-              {
-                "id": "KGMidiControllerEvent_1797166814713_estgja0en",
-                "tick": 92160,
-                "value": 74,
-                "selected": false
-              },
-              {
-                "id": "KGMidiControllerEvent_1797166814713_nzh4h0176",
-                "tick": 99840,
-                "value": 92,
-                "selected": false
-              },
-              {
-                "id": "KGMidiControllerEvent_1797166814713_sywpgjs19",
-                "tick": 107520,
-                "value": 76,
-                "selected": false
-              },
-              {
-                "id": "KGMidiControllerEvent_1797166814713_gwgd0mrv3",
-                "tick": 115200,
-                "value": 84,
-                "selected": false
-              }
-            ],
+            [],
             [],
             [],
             [],
@@ -1451,7 +1354,104 @@
           ]
         }
       ],
-      "volumeAutomation": [],
+      "volumeAutomation": [
+        {
+          "id": "KGTrackAutomationPoint_1797170843561_v03b8d3ak",
+          "tick": 0,
+          "value": -5.51,
+          "selected": false
+        },
+        {
+          "id": "KGTrackAutomationPoint_1797170843562_vmeg2d5qo",
+          "tick": 7680,
+          "value": -4.25,
+          "selected": false
+        },
+        {
+          "id": "KGTrackAutomationPoint_1797170843562_ytud4xtr1",
+          "tick": 15360,
+          "value": -4.99,
+          "selected": false
+        },
+        {
+          "id": "KGTrackAutomationPoint_1797170843562_y2he5wyi5",
+          "tick": 23040,
+          "value": -3.36,
+          "selected": false
+        },
+        {
+          "id": "KGTrackAutomationPoint_1797170843562_4cqy57y4x",
+          "tick": 30720,
+          "value": -4.74,
+          "selected": false
+        },
+        {
+          "id": "KGTrackAutomationPoint_1797170843562_v5nbzehfx",
+          "tick": 38400,
+          "value": -2.55,
+          "selected": false
+        },
+        {
+          "id": "KGTrackAutomationPoint_1797170843562_5ozjmat8i",
+          "tick": 46080,
+          "value": -4.49,
+          "selected": false
+        },
+        {
+          "id": "KGTrackAutomationPoint_1797170843562_6p23byh9f",
+          "tick": 53760,
+          "value": -3.58,
+          "selected": false
+        },
+        {
+          "id": "KGTrackAutomationPoint_1797170843562_amhg5cd5k",
+          "tick": 61440,
+          "value": -5.25,
+          "selected": false
+        },
+        {
+          "id": "KGTrackAutomationPoint_1797170843562_zfjvu3ggg",
+          "tick": 69120,
+          "value": -3.8,
+          "selected": false
+        },
+        {
+          "id": "KGTrackAutomationPoint_1797170843562_h5wyzefqy",
+          "tick": 76800,
+          "value": -4.74,
+          "selected": false
+        },
+        {
+          "id": "KGTrackAutomationPoint_1797170843562_uu9z701bd",
+          "tick": 84480,
+          "value": -2.95,
+          "selected": false
+        },
+        {
+          "id": "KGTrackAutomationPoint_1797170843562_7joxnnqx1",
+          "tick": 92160,
+          "value": -4.25,
+          "selected": false
+        },
+        {
+          "id": "KGTrackAutomationPoint_1797170843562_wtsfntjsv",
+          "tick": 99840,
+          "value": -2.36,
+          "selected": false
+        },
+        {
+          "id": "KGTrackAutomationPoint_1797170843562_anuhzxw9q",
+          "tick": 107520,
+          "value": -4.02,
+          "selected": false
+        },
+        {
+          "id": "KGTrackAutomationPoint_1797170843562_1mv9ky0m3",
+          "tick": 115200,
+          "value": -3.15,
+          "selected": false
+        }
+      ],
       "panAutomation": [],
       "instrument": "dark_hologram_pad",
       "transposeSettings": {
@@ -1770,32 +1770,7 @@
             [],
             [],
             [],
-            [
-              {
-                "id": "KGMidiControllerEvent_1797166814819_gnxozz3ei",
-                "tick": 0,
-                "value": 84,
-                "selected": false
-              },
-              {
-                "id": "KGMidiControllerEvent_1797166814819_x1ahjkcfo",
-                "tick": 7680,
-                "value": 104,
-                "selected": false
-              },
-              {
-                "id": "KGMidiControllerEvent_1797166814819_v8kkgwogm",
-                "tick": 15360,
-                "value": 90,
-                "selected": false
-              },
-              {
-                "id": "KGMidiControllerEvent_1797166814819_bw533nlra",
-                "tick": 23040,
-                "value": 114,
-                "selected": false
-              }
-            ],
+            [],
             [],
             [],
             [],
@@ -1939,14 +1914,7 @@
             [],
             [],
             [],
-            [
-              {
-                "id": "KGMidiControllerEvent_1797166814819_t8psrizqg",
-                "tick": 0,
-                "value": 88,
-                "selected": false
-              }
-            ],
+            [],
             [],
             [],
             [],
@@ -2090,14 +2058,7 @@
             [],
             [],
             [],
-            [
-              {
-                "id": "KGMidiControllerEvent_1797166814819_cm6l8hpmo",
-                "tick": 0,
-                "value": 110,
-                "selected": false
-              }
-            ],
+            [],
             [],
             [],
             [],
@@ -2241,14 +2202,7 @@
             [],
             [],
             [],
-            [
-              {
-                "id": "KGMidiControllerEvent_1797166814819_zangedsmd",
-                "tick": 0,
-                "value": 96,
-                "selected": false
-              }
-            ],
+            [],
             [],
             [],
             [],
@@ -2392,14 +2346,7 @@
             [],
             [],
             [],
-            [
-              {
-                "id": "KGMidiControllerEvent_1797166814819_sht8em3iz",
-                "tick": 0,
-                "value": 118,
-                "selected": false
-              }
-            ],
+            [],
             [],
             [],
             [],
@@ -2519,7 +2466,56 @@
           ]
         }
       ],
-      "volumeAutomation": [],
+      "volumeAutomation": [
+        {
+          "id": "KGTrackAutomationPoint_1797170843887_xyfvi25k4",
+          "tick": 92160,
+          "value": -2.1,
+          "selected": false
+        },
+        {
+          "id": "KGTrackAutomationPoint_1797170843887_5qbzfibbh",
+          "tick": 99840,
+          "value": -0.25,
+          "selected": false
+        },
+        {
+          "id": "KGTrackAutomationPoint_1797170843887_xd9tdixta",
+          "tick": 107520,
+          "value": -1.5,
+          "selected": false
+        },
+        {
+          "id": "KGTrackAutomationPoint_1797170843887_asmjkmwwx",
+          "tick": 115200,
+          "value": 0.55,
+          "selected": false
+        },
+        {
+          "id": "KGTrackAutomationPoint_1797170843887_2xvowrdfa",
+          "tick": 122880,
+          "value": -1.7,
+          "selected": false
+        },
+        {
+          "id": "KGTrackAutomationPoint_1797170803177_3rn43ow2w",
+          "tick": 130560,
+          "value": -2.25,
+          "selected": false
+        },
+        {
+          "id": "KGTrackAutomationPoint_1797170803177_hb9io6ag7",
+          "tick": 138240,
+          "value": -3.43,
+          "selected": false
+        },
+        {
+          "id": "KGTrackAutomationPoint_1797170803177_lnr9sgh1h",
+          "tick": 145920,
+          "value": -1.64,
+          "selected": false
+        }
+      ],
       "panAutomation": [],
       "instrument": "violin",
       "transposeSettings": {
@@ -5790,32 +5786,7 @@
             [],
             [],
             [],
-            [
-              {
-                "id": "KGMidiControllerEvent_1797166814759_s84ijoth0",
-                "tick": 0,
-                "value": 78,
-                "selected": false
-              },
-              {
-                "id": "KGMidiControllerEvent_1797166814759_k0lyrbd4h",
-                "tick": 7680,
-                "value": 96,
-                "selected": false
-              },
-              {
-                "id": "KGMidiControllerEvent_1797166814759_g5oyz0qnl",
-                "tick": 15360,
-                "value": 84,
-                "selected": false
-              },
-              {
-                "id": "KGMidiControllerEvent_1797166814759_qgwl8dmky",
-                "tick": 23040,
-                "value": 104,
-                "selected": false
-              }
-            ],
+            [],
             [],
             [],
             [],
@@ -5958,14 +5929,7 @@
             [],
             [],
             [],
-            [
-              {
-                "id": "KGMidiControllerEvent_1797166814759_xzco482k9",
-                "tick": 0,
-                "value": 80,
-                "selected": false
-              }
-            ],
+            [],
             [],
             [],
             [],
@@ -6108,14 +6072,7 @@
             [],
             [],
             [],
-            [
-              {
-                "id": "KGMidiControllerEvent_1797166814759_vhyxvcyqo",
-                "tick": 0,
-                "value": 100,
-                "selected": false
-              }
-            ],
+            [],
             [],
             [],
             [],
@@ -6258,14 +6215,7 @@
             [],
             [],
             [],
-            [
-              {
-                "id": "KGMidiControllerEvent_1797166814759_3eani8cy2",
-                "tick": 0,
-                "value": 86,
-                "selected": false
-              }
-            ],
+            [],
             [],
             [],
             [],
@@ -6408,14 +6358,7 @@
             [],
             [],
             [],
-            [
-              {
-                "id": "KGMidiControllerEvent_1797166814759_4twup5zqw",
-                "tick": 0,
-                "value": 106,
-                "selected": false
-              }
-            ],
+            [],
             [],
             [],
             [],
@@ -6535,7 +6478,56 @@
           ]
         }
       ],
-      "volumeAutomation": [],
+      "volumeAutomation": [
+        {
+          "id": "KGTrackAutomationPoint_1797170843672_8khwpxjjh",
+          "tick": 30720,
+          "value": -3.35,
+          "selected": false
+        },
+        {
+          "id": "KGTrackAutomationPoint_1797170843672_cwn9hvnbj",
+          "tick": 38400,
+          "value": -1.55,
+          "selected": false
+        },
+        {
+          "id": "KGTrackAutomationPoint_1797170843672_gguw7mimg",
+          "tick": 46080,
+          "value": -2.71,
+          "selected": false
+        },
+        {
+          "id": "KGTrackAutomationPoint_1797170843672_vgvmjrjlv",
+          "tick": 53760,
+          "value": -0.86,
+          "selected": false
+        },
+        {
+          "id": "KGTrackAutomationPoint_1797170843672_ww5qrsowb",
+          "tick": 61440,
+          "value": -3.13,
+          "selected": false
+        },
+        {
+          "id": "KGTrackAutomationPoint_1797170843672_l7s6d9or5",
+          "tick": 69120,
+          "value": -1.2,
+          "selected": false
+        },
+        {
+          "id": "KGTrackAutomationPoint_1797170843672_tlmmzty74",
+          "tick": 76800,
+          "value": -2.51,
+          "selected": false
+        },
+        {
+          "id": "KGTrackAutomationPoint_1797170843672_9hp2o915m",
+          "tick": 84480,
+          "value": -0.69,
+          "selected": false
+        }
+      ],
       "panAutomation": [],
       "instrument": "string_ensemble_1",
       "transposeSettings": {
@@ -8558,32 +8550,7 @@
             [],
             [],
             [],
-            [
-              {
-                "id": "KGMidiControllerEvent_1797166814787_5zst0t20x",
-                "tick": 0,
-                "value": 82,
-                "selected": false
-              },
-              {
-                "id": "KGMidiControllerEvent_1797166814787_vcf4klvb1",
-                "tick": 7680,
-                "value": 102,
-                "selected": false
-              },
-              {
-                "id": "KGMidiControllerEvent_1797166814787_ucr8qouf5",
-                "tick": 15360,
-                "value": 90,
-                "selected": false
-              },
-              {
-                "id": "KGMidiControllerEvent_1797166814787_8wrgb640i",
-                "tick": 23040,
-                "value": 112,
-                "selected": false
-              }
-            ],
+            [],
             [],
             [],
             [],
@@ -8726,14 +8693,7 @@
             [],
             [],
             [],
-            [
-              {
-                "id": "KGMidiControllerEvent_1797166814787_lqrzjtl6e",
-                "tick": 0,
-                "value": 86,
-                "selected": false
-              }
-            ],
+            [],
             [],
             [],
             [],
@@ -8876,14 +8836,7 @@
             [],
             [],
             [],
-            [
-              {
-                "id": "KGMidiControllerEvent_1797166814787_u35eaqsa5",
-                "tick": 0,
-                "value": 108,
-                "selected": false
-              }
-            ],
+            [],
             [],
             [],
             [],
@@ -9026,14 +8979,7 @@
             [],
             [],
             [],
-            [
-              {
-                "id": "KGMidiControllerEvent_1797166814787_v7njbo3kq",
-                "tick": 0,
-                "value": 94,
-                "selected": false
-              }
-            ],
+            [],
             [],
             [],
             [],
@@ -9176,14 +9122,7 @@
             [],
             [],
             [],
-            [
-              {
-                "id": "KGMidiControllerEvent_1797166814787_gzcz8rrma",
-                "tick": 0,
-                "value": 116,
-                "selected": false
-              }
-            ],
+            [],
             [],
             [],
             [],
@@ -9303,7 +9242,56 @@
           ]
         }
       ],
-      "volumeAutomation": [],
+      "volumeAutomation": [
+        {
+          "id": "KGTrackAutomationPoint_1797170843782_5hmalj8yh",
+          "tick": 61440,
+          "value": -3.55,
+          "selected": false
+        },
+        {
+          "id": "KGTrackAutomationPoint_1797170843782_cretla7md",
+          "tick": 69120,
+          "value": -1.66,
+          "selected": false
+        },
+        {
+          "id": "KGTrackAutomationPoint_1797170843782_nrjdqbudk",
+          "tick": 76800,
+          "value": -2.74,
+          "selected": false
+        },
+        {
+          "id": "KGTrackAutomationPoint_1797170843782_jch8yk8us",
+          "tick": 84480,
+          "value": -0.84,
+          "selected": false
+        },
+        {
+          "id": "KGTrackAutomationPoint_1797170843782_1mfp1u6vr",
+          "tick": 92160,
+          "value": -3.14,
+          "selected": false
+        },
+        {
+          "id": "KGTrackAutomationPoint_1797170843782_qqpauurko",
+          "tick": 99840,
+          "value": -1.16,
+          "selected": false
+        },
+        {
+          "id": "KGTrackAutomationPoint_1797170843782_atoz7yvyq",
+          "tick": 107520,
+          "value": -2.37,
+          "selected": false
+        },
+        {
+          "id": "KGTrackAutomationPoint_1797170843782_7ry1cwtkm",
+          "tick": 115200,
+          "value": -0.54,
+          "selected": false
+        }
+      ],
       "panAutomation": [],
       "instrument": "titan_brass_synth",
       "transposeSettings": {

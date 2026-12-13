@@ -138,6 +138,13 @@ export interface RenderingEvent {
  * KGOfflineRenderer - Singleton for bouncing/rendering a project to audio.
  * Uses Tone.Offline() to render faster-than-realtime via OfflineAudioContext.
  */
+/**
+ * CC1/CC2/CC7/CC11 automation is folded into the render as gain + filter expression.
+ * Playback does not implement that, so it stays off to keep exports identical to what
+ * the user hears in the app. Flip this on only after the realtime path applies controllers.
+ */
+const APPLY_CONTROLLER_EXPRESSION = false;
+
 export class KGOfflineRenderer {
   private static _instance: KGOfflineRenderer | null = null;
 
@@ -495,9 +502,15 @@ export class KGOfflineRenderer {
               interpolationIntervalMs,
               bpm
             );
-            const mergedExpressionEvents = normalizeMidiAutomationPoints(
-              [1, 2, 7, 11].flatMap(controller => trackInfo.controllerEventsByType[controller])
-            );
+            // Realtime playback does not apply CC1/CC2/CC7/CC11 automation, so folding
+            // them into the offline mix made exports quieter (and, for native synths,
+            // darker, because expression drives the filter cutoff) than the preview.
+            // Keep the two paths identical unless playback gains controller support.
+            const mergedExpressionEvents = APPLY_CONTROLLER_EXPRESSION
+              ? normalizeMidiAutomationPoints(
+                [1, 2, 7, 11].flatMap(controller => trackInfo.controllerEventsByType[controller])
+              )
+              : [];
             const bakedTrackPitchBends = bakeMidiAutomationPointsInWindow(
               trackInfo.pitchBends,
               renderStartTick,
@@ -508,18 +521,20 @@ export class KGOfflineRenderer {
                 defaultValue: MIDI_PITCH_BEND_CENTER,
               }
             );
-            const bakedExpressionEvents = bakeMidiAutomationPointsInWindow(
-              mergedExpressionEvents,
-              renderStartTick,
-              renderEndTick,
-              {
-                maxIntervalMs: interpolationIntervalMs,
-                bpm: getEffectiveBpmAtTick(project, renderStartTick),
-                defaultValue: 127,
-                interpolationMode: 'linear',
-                quantizeValue: clampMidiControllerValue,
-              }
-            );
+            const bakedExpressionEvents = APPLY_CONTROLLER_EXPRESSION
+              ? bakeMidiAutomationPointsInWindow(
+                mergedExpressionEvents,
+                renderStartTick,
+                renderEndTick,
+                {
+                  maxIntervalMs: interpolationIntervalMs,
+                  bpm: getEffectiveBpmAtTick(project, renderStartTick),
+                  defaultValue: 127,
+                  interpolationMode: 'linear',
+                  quantizeValue: clampMidiControllerValue,
+                }
+              )
+              : [];
 
             // Native Tone.js Sci-Fi Synth path (zero CDN dependency, deterministic offline render)
             if (isNativeSynthInstrument(instrumentKey)) {
@@ -531,9 +546,11 @@ export class KGOfflineRenderer {
               const initialPb = midiPitchBendToNormalized(
                 resolveMidiAutomationValueAtTick(trackInfo.pitchBends, renderStartTick, MIDI_PITCH_BEND_CENTER)
               );
-              const initialExpr = clampMidiControllerValue(
-                resolveMidiAutomationValueAtTick(mergedExpressionEvents, renderStartTick, 127, 'linear')
-              ) / 127;
+              const initialExpr = APPLY_CONTROLLER_EXPRESSION
+                ? clampMidiControllerValue(
+                  resolveMidiAutomationValueAtTick(mergedExpressionEvents, renderStartTick, 127, 'linear')
+                ) / 127
+                : 1;
               nativeSynth.setPitchBend(initialPb, 0);
               nativeSynth.setExpression(initialExpr, 0);
 
@@ -610,9 +627,11 @@ export class KGOfflineRenderer {
                 const initialNormalizedPitchBend = midiPitchBendToNormalized(
                   resolveMidiAutomationValueAtTick(trackInfo.pitchBends, effectiveStartTick, MIDI_PITCH_BEND_CENTER)
                 );
-                const initialExpression = clampMidiControllerValue(
-                  resolveMidiAutomationValueAtTick(mergedExpressionEvents, effectiveStartTick, 127, 'linear')
-                ) / 127;
+                const initialExpression = APPLY_CONTROLLER_EXPRESSION
+                  ? clampMidiControllerValue(
+                    resolveMidiAutomationValueAtTick(mergedExpressionEvents, effectiveStartTick, 127, 'linear')
+                  ) / 127
+                  : 1;
                 const offlineSource = createOfflinePitchBendAwareSource(
                   sampler,
                   audioBuffers,
