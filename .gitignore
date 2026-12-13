@@ -16,7 +16,6 @@ dist
 dist-ssr
 *.local
 CLAUDE.md
-AGENTS.md
 DEPLOYMENT.md
 
 # Editor directories and files
