@@ -1164,6 +1164,8 @@ export const enUsMessages: TranslationMessages = {
   'settings.templates.presetsHelp': 'Load a project brief into Custom Instructions so the built-in AI assistant automatically follows your game audio architecture, faction styles, and mixing targets.',
   'settings.templates.preset.rtsBgm': 'RTS_Project Adaptive BGM Brief',
   'settings.templates.preset.rtsBgmDesc': 'Godot 4.7 VR dual-view RTS (Macro vs 7m Titan), 4-layer vertical stems, Star Covenant / Primeval Wilds DNA, -17 LUFS & cue catalog.',
+  'settings.templates.preset.nonoBgm': 'vr_nono Woodcarving Workshop BGM Brief',
+  'settings.templates.preset.nonoBgmDesc': 'Cozy VR woodcraft atelier acoustic BGM, shared 4-layer stems (base/workshop/melody/window) for seamless Main Menu -> Workshop transitions & -17 LUFS export.',
   'settings.templates.loadPreset': 'Load',
   'settings.templates.appendPreset': 'Append',
   'settings.templates.clear': 'Clear',

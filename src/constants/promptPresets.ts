@@ -42,11 +42,47 @@ All stems of a battle cue MUST share identical BPM, key, bar count, harmonic pro
 - Shape macro/ambient tracks with \`set_track_fx\` (e.g., lowpass \`filter\` + \`delay\`/\`reverb\`) so layers sit cleanly in the mix without masking mid-high SFX.
 - Keep all-layer combined loudness headroom balanced for -17 LUFS / -1.0 dBTP OGG seamless-wrap export.`;
 
+/**
+ * Concise, high-signal project brief for vr_nono (Woodcarving Nonogram VR)
+ * layered acoustic BGM authored in KGStudio and imported via `import_assets.py bgm-suite`.
+ */
+export const NONO_WORKSHOP_BGM_CUSTOM_INSTRUCTIONS = `# vr_nono Adaptive Woodcarving Workshop BGM Brief (Godot 4.7 VR)
+
+## 1. Project Identity & Acoustic Tone
+- Genre: Cozy VR 3D Woodcarving Nonogram in a warm twilight/afternoon woodcraft atelier (long relaxed sessions, 20–40 min).
+- Aesthetic: Warm, tactile acoustic chamber / woodcraft folk — intimate felt piano, nylon guitar, upright bass, warm cello, wooden marimba, clarinet, flute, orchestral harp, gentle chamber strings, soft harmonium.
+- Non-Fatiguing Mix Rule: Tempo 70–84 BPM, 4/4 or gentle 3/4. Keep 1.5–4.5 kHz uncluttered for wood chisel taps, wax brush strokes, sandpaper rubs, wall clock ticks, and UI clicks (use soft lowpass filters ~4–5 kHz on bright pads/keys and subtle hall/room reverb).
+
+## 2. Shared 4-Layer Vertical Architecture (Godot AudioStreamSynchronized)
+All tracks in the \`nono_atelier\` suite MUST share the exact same 4 \`stem_group\` IDs so \`AudioManager.transition_music_state()\` preserves stem weights seamlessly across clips, and Main Menu -> Workshop transitions continuously without cutting the song:
+- \`base\` (always on, 1.0): warm accompaniment foundation — fingerpicked nylon guitar + relaxed upright bass (or soft low-mid piano chords). Must sound complete and non-fatiguing solo during pause/settings menus.
+- \`workshop\` (carving immersion): warm cello long lines, subtle workshop harmonium pad, sparse woody marimba accents, soft clarinet counter-lines. Fades in when carving in the workshop; fades out on pause/settings menus.
+- \`melody\` (recognizable theme lead): singing felt piano / flute / clarinet lead melody. Plays at 1.0 on Main Menu, slowly fades out (0.0) when entering workshop carving so long sessions stay calm, and blooms back (~0.7) during the 15s finished-sculpture polish reveal.
+- \`window\` (scenic & emotional sparkle): gentle chamber strings, orchestral harp sparkles, airy window flute phrases. Rises smoothly when puzzle progress exceeds 70%, when looking toward the window/shelves, using the camera, or triggering figurine easter eggs.
+
+## 3. Target Cue Catalog (\`nono_atelier\` Suite)
+- \`afternoon\` [P0 Main Menu <-> Workshop]: 76 BPM, 4/4, C Major / G warmth, 64 bars (seamless loop), 4 stems (\`base/workshop/melody/window\`).
+- \`twilight\` [P1 Workshop Rotation]: 72 BPM, 4/4, G Major or A Dorian, 48–64 bars (seamless loop), same 4 stems.
+- \`morning\` [P1 Workshop Rotation]: 80–84 BPM, 4/4 or 3/4 waltz, F Major, 48–64 bars (seamless loop), same 4 stems.
+- Stingers (non-looping, -16 LUFS, consonant with C/G/F major or open fifths): \`stinger_solved\` (2–3s warm harp/guitar cadence) and \`stinger_reveal\` (4–5s celebratory harp/marimba/strings bloom).
+
+## 4. KGStudio Authoring & Export Rules
+- Assign every track's \`stem_group\` (\`base\`, \`workshop\`, \`melody\`, \`window\`, or \`stinger\`) via \`update_track_stem_group\`.
+- Set exact loop bounds with \`set_loop_range\` (1-based inclusive); ensure the final 1–2 bars resolve smoothly back into bar 1 without hard crashes or fade-outs.
+- Do NOT use CC11 for phrasing (realtime playback does not schedule CC); shape swells with \`update_track_automation\` \`volume\` lane centered around 0 dB offset (zero-mean).
+- Export stems as OGG Vorbis with Seamless Loop Tail Wraparound + Linked Normalization (-17 LUFS / -1.0 dBTP) + \`bgm_meta.json\`.`;
+
 export const PROMPT_CONTEXT_PRESETS: readonly PromptContextPreset[] = [
   {
     id: 'rts_project_bgm',
     labelKey: 'settings.templates.preset.rtsBgm',
     descriptionKey: 'settings.templates.preset.rtsBgmDesc',
     content: RTS_PROJECT_BGM_CUSTOM_INSTRUCTIONS,
+  },
+  {
+    id: 'nono_workshop_bgm',
+    labelKey: 'settings.templates.preset.nonoBgm',
+    descriptionKey: 'settings.templates.preset.nonoBgmDesc',
+    content: NONO_WORKSHOP_BGM_CUSTOM_INSTRUCTIONS,
   },
 ];

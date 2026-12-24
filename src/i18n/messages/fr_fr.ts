@@ -1046,6 +1046,8 @@ export const frFrMessages: TranslationMessages = {
   'settings.templates.presetsHelp': 'Chargez un cahier des charges dans les instructions personnalisées afin que l’assistant IA suive automatiquement votre architecture audio de jeu.',
   'settings.templates.preset.rtsBgm': 'Spécification BGM adaptatif RTS_Project',
   'settings.templates.preset.rtsBgmDesc': 'RTS VR Godot 4.7 (Macro ↔ Titan 7m), 4 couches verticales, ADN Star Covenant / Primeval Wilds, -17 LUFS et catalogue.',
+  'settings.templates.preset.nonoBgm': 'Spécification BGM adaptatif atelier vr_nono',
+  'settings.templates.preset.nonoBgmDesc': 'Musique acoustique chaleureuse d’atelier de sculpture VR, 4 stems partagés (base/workshop/melody/window), transition continue menu → atelier et export -17 LUFS.',
   'settings.templates.loadPreset': 'Charger',
   'settings.templates.appendPreset': 'Ajouter',
   'settings.templates.clear': 'Effacer',

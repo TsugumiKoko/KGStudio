@@ -1162,6 +1162,8 @@ export const zhCnMessages: TranslationMessages = {
   'settings.templates.presetsHelp': '一键将项目需求简报载入下方「自定义指令」，内置 AI 助手在每次对话和编曲时都会自动遵循对应项目的声学规范、阵营调式与分层要求。',
   'settings.templates.preset.rtsBgm': 'RTS_Project 自适应 BGM 需求规范',
   'settings.templates.preset.rtsBgmDesc': 'Godot 4.7 VR 双视角 RTS（宏观沙盘 ↔ 7m 泰坦）、4 层垂直分层、星穹圣约/原初兽潮音色 DNA、-17 LUFS 与曲目清单。',
+  'settings.templates.preset.nonoBgm': 'vr_nono 木雕工坊自适应 BGM 需求规范',
+  'settings.templates.preset.nonoBgmDesc': '治愈系 VR 木作坊原声室内乐，共享 4 层 Stem（base/workshop/melody/window），主菜单无缝滑入工坊，-17 LUFS 无缝循环规范。',
   'settings.templates.loadPreset': '载入',
   'settings.templates.appendPreset': '追加',
   'settings.templates.clear': '清空',
